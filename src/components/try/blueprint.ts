@@ -361,12 +361,20 @@ if ($user) wp_update_user(['ID' => $user->ID, 'display_name' => 'Administrator',
  * its profile, and beside its posts and comments. WordPress would otherwise ask Gravatar,
  * which has nothing for Playground's made-up address. The picture is public/avatar/wapuu.png,
  * the original Wapuu by Kazuko Kaneuchi (GPL-2.0-or-later, github.com/jawordpressorg/wapuu).
+ * It's copied into WordPress, which then serves it itself: a site can't always load a
+ * picture from this page's address (a browser won't let it reach a local dev server).
  */
-function wapuuAvatarStep(origin: string): StepDefinition {
-  return {
-    step: "writeFile",
-    path: "/wordpress/wp-content/mu-plugins/trywp-wapuu-avatar.php",
-    data: `<?php
+function wapuuAvatarSteps(origin: string): StepDefinition[] {
+  return [
+    {
+      step: "writeFile",
+      path: "/wordpress/wp-content/mu-plugins/trywp-wapuu-avatar.png",
+      data: { resource: "url", url: `${origin}/avatar/wapuu.png` },
+    },
+    {
+      step: "writeFile",
+      path: "/wordpress/wp-content/mu-plugins/trywp-wapuu-avatar.php",
+      data: `<?php
 // Added by trywp.now: a Wapuu as the Administrator account's picture.
 add_filter('pre_get_avatar_data', function ($args, $id_or_email) {
   $user = false;
@@ -376,13 +384,14 @@ add_filter('pre_get_avatar_data', function ($args, $id_or_email) {
   elseif ($id_or_email instanceof WP_Comment) $user = $id_or_email->user_id ? get_user_by('id', (int) $id_or_email->user_id) : get_user_by('email', $id_or_email->comment_author_email);
   elseif (is_string($id_or_email)) $user = get_user_by('email', $id_or_email);
   if ($user && $user->user_login === 'admin') {
-    $args['url'] = '${origin}/avatar/wapuu.png';
+    $args['url'] = WPMU_PLUGIN_URL . '/trywp-wapuu-avatar.png';
     $args['found_avatar'] = true;
   }
   return $args;
 }, 10, 2);
 `,
-  };
+    },
+  ];
 }
 
 /** Empty the trash after the blueprint's steps, since demo content can import trashed posts. */
@@ -460,13 +469,13 @@ export function getTryBlueprint(id: string, origin: string, versions = DEFAULT_V
     features: { networking: true },
     login: true,
     steps: plain
-      ? [nameAccountStep, wapuuAvatarStep(origin), previewTabsStep(origin)]
+      ? [nameAccountStep, ...wapuuAvatarSteps(origin), previewTabsStep(origin)]
       : [
           removeDefaultContentStep,
           nameAccountStep,
           ...blueprint.steps(origin),
           emptyTrashStep,
-          wapuuAvatarStep(origin),
+          ...wapuuAvatarSteps(origin),
           previewTabsStep(origin),
         ],
   };
