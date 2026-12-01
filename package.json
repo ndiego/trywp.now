@@ -10,7 +10,7 @@
     "build:block": "wp-scripts build --webpack-src-dir=src/block --output-path=build/try-wordpress",
     "start:block": "wp-scripts start --webpack-src-dir=src/block --output-path=build/try-wordpress",
     "lint": "eslint && tsc --noEmit",
-    "wp": "npm run build:block && npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/try-wordpress --blueprint=env/blueprint.json"
+    "wp": "npm run build:block && npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/try-wordpress --mount=./public/wporg:/wordpress/wporg --blueprint=env/blueprint.json"
   },
   "dependencies": {
     "@php-wasm/progress": "^3.1.56",

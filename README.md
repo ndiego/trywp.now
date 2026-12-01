@@ -103,8 +103,8 @@ The same source builds two ways:
   what this repository uses too). `npm run wp` runs the result in a local WordPress, loaded by the
   development plugin `try-wordpress.php`, with the two pages from `env/blueprint.json`. Open it at
   `127.0.0.1`, not `localhost`: the demo's files are only reachable from the address WordPress itself uses.
-  It runs in a default theme, so the site's header and footer show around the demo; on wordpress.org the
-  page's template would hold only the block.
+  The plugin stands in for the wordpress.org theme on those pages (`env/page-template.php`): a page that
+  holds only the block, styled by the vendored wordpress.org stylesheets, so it looks as trywp.now does.
 - `npm run build` bundles React into the script and writes the two pages that stand in for the
   WordPress ones (`scripts/site.mjs`), with `public/` copied beside them.
 
