@@ -88,15 +88,21 @@ installing the new-tab plugin), and declares the oldest WordPress release it sup
 Today there are seven:
 
 - The [Ipsum](https://github.com/WordPress/ipsum) theme and its demo content.
-- The six starter sites of the [Mētis](https://github.com/WordPress/metis) theme (Business, News,
-  Magazine, Portfolio, Writer, Personal). They share one theme and one set of posts; each sets its
-  starter site's design as the Front Page template, and has its own pages and menu (`pages` in its
-  definition), so it reads as one site rather than a tour of the theme's designs. A page is a stack of
-  the theme's section patterns, the page that lists the posts, or a link to a category. The theme's
-  headers and footers that list placeholder links are customized to show the site's menu instead.
-  The theme's other templates (pages, posts, archives) share one header, footer and yellow fade
-  whatever the starter, so each site customizes them to use its starter's header and footer, and
-  sets the fade to its `color` with Additional CSS.
+- The six starter sites of the [Mētis](https://github.com/WordPress/metis) theme, built two ways:
+  - **News, Magazine, Writer and Personal** are copies of the theme's own demo sites
+    (`https://metis-<site>.mystagingwebsite.com/`), imported from each site's export: its pages, posts,
+    menu and writers, and the templates, template parts and styles customized in its Site Editor
+    (`metisSite` in `blueprint.ts`). They run [Jetpack](https://wordpress.org/plugins/jetpack/) in
+    offline mode, since the sites' contact and newsletter forms are Jetpack's.
+  - **Business and Portfolio** have no demo site yet, so they're put together from the theme (`metis`
+    in `blueprint.ts`). They share one set of posts; each sets its starter site's design as the Front
+    Page template, and has its own pages and menu (`pages` in its definition), so it reads as one
+    site rather than a tour of the theme's designs. A page is a stack of the theme's section
+    patterns, the page that lists the posts, or a link to a category. The theme's headers and
+    footers that list placeholder links are customized to show the site's menu instead. The theme's
+    other templates (pages, posts, archives) share one header, footer and yellow fade whatever the
+    starter, so each site customizes them to use its starter's header and footer, and sets the fade
+    to its `color` with Additional CSS.
 
 A theme's files are served from `public/demo/<theme>/`: the theme zip, `content.xml`, the pictures the
 gallery shows, and a `SOURCE` file recording the commit they came from. Refresh them with
@@ -107,6 +113,13 @@ Mētis doesn't publish demo content yet, so `scripts/build-metis-content.py` reb
 theme's [public demo site](https://metisdemo.mystagingwebsite.com/): its posts (converted back to
 blocks), their images, categories, tags and comments. It leaves out that site's showcase pages, which
 can't be converted. Swap it for the theme's own export once there is one.
+
+The four imported sites each have their own content, in `public/demo/metis/<site>/content.xml`. To
+refresh one, export the demo site (Tools → Export → All content) and run
+`python3 scripts/build-metis-site.py <site> <export.xml>`, which drops trashed posts, blanks the
+authors' email addresses, and removes Jetpack's sharing buttons (they need a connected site). Exports
+leave settings out, so the site's name, tagline and logo are in its definition in `blueprint.ts`. The
+images stay on the demo sites, and are fetched from there when a visitor's site is built.
 
 ### Release artwork
 
@@ -157,7 +170,7 @@ at Spacefast, and `www` redirects to the apex.
 ## License
 
 GPL-2.0-or-later (see `LICENSE`). WordPress, the Ipsum and Mētis themes, and the vendored wordpress.org CSS
-are GPL. The Mētis demo posts and pictures come from the theme's public demo site.
+are GPL. The Mētis demo sites, posts and pictures come from the theme's public demo sites.
 The release artwork in `public/release-art/` comes from wordpress.org's release pages. The Administrator's picture,
 `public/avatar/wapuu.png`, is the original [Wapuu](https://github.com/jawordpressorg/wapuu) by Kazuko Kaneuchi
 (GPL-2.0-or-later), cropped.
