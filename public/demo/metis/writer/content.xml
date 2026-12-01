@@ -1450,29 +1450,31 @@
 <!-- /wp:column -->
 
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:jetpack/contact-form {"jetpackCRM":false,"salesforceData":{"organizationId":"","sendToSalesforce":false},"mailpoet":{"listId":null,"listName":null,"enabledForForm":false},"className":"is-style-animated"} -->
-<div class="wp-block-jetpack-contact-form is-style-animated"><!-- wp:jetpack/field-name {"id":"","required":true,"fieldVariant":"name"} -->
-<div><!-- wp:jetpack/label {"label":"Name"} /-->
+<div class="wp-block-column"><!-- wp:group {"metadata":{"name":"Form"},"style":{"spacing":{"blockGap":"var:preset|spacing|30"}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
+<div class="wp-block-group"><!-- wp:group {"metadata":{"name":"Field"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30","left":"var:preset|spacing|30","right":"var:preset|spacing|30"}},"border":{"radius":{"topLeft":"5px","topRight":"5px","bottomLeft":"5px","bottomRight":"5px"},"width":"1px"}},"backgroundColor":"theme-4","borderColor":"theme-4","layout":{"type":"default"}} -->
+<div class="wp-block-group has-border-color has-theme-4-border-color has-theme-4-background-color has-background" style="border-width:1px;border-top-left-radius:5px;border-top-right-radius:5px;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding-top:var(--wp--preset--spacing--30);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30);padding-left:var(--wp--preset--spacing--30)"><!-- wp:paragraph {"textColor":"theme-3","fontSize":"small","fontFamily":"openrunde"} -->
+<p class="has-theme-3-color has-text-color has-openrunde-font-family has-small-font-size">Name</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:jetpack/input {"style":{"border":{"style":"solid"}}} /--></div>
-<!-- /wp:jetpack/field-name -->
+<!-- wp:group {"metadata":{"name":"Field"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30","left":"var:preset|spacing|30","right":"var:preset|spacing|30"}},"border":{"radius":{"topLeft":"5px","topRight":"5px","bottomLeft":"5px","bottomRight":"5px"},"width":"1px"}},"backgroundColor":"theme-4","borderColor":"theme-4","layout":{"type":"default"}} -->
+<div class="wp-block-group has-border-color has-theme-4-border-color has-theme-4-background-color has-background" style="border-width:1px;border-top-left-radius:5px;border-top-right-radius:5px;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding-top:var(--wp--preset--spacing--30);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30);padding-left:var(--wp--preset--spacing--30)"><!-- wp:paragraph {"textColor":"theme-3","fontSize":"small","fontFamily":"openrunde"} -->
+<p class="has-theme-3-color has-text-color has-openrunde-font-family has-small-font-size">Email</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:jetpack/field-email {"id":"","required":true} -->
-<div><!-- wp:jetpack/label {"label":"Email"} /-->
+<!-- wp:group {"metadata":{"name":"Field"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"8rem","left":"var:preset|spacing|30","right":"var:preset|spacing|30"}},"border":{"radius":{"topLeft":"5px","topRight":"5px","bottomLeft":"5px","bottomRight":"5px"},"width":"1px"}},"backgroundColor":"theme-4","borderColor":"theme-4","layout":{"type":"default"}} -->
+<div class="wp-block-group has-border-color has-theme-4-border-color has-theme-4-background-color has-background" style="border-width:1px;border-top-left-radius:5px;border-top-right-radius:5px;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding-top:var(--wp--preset--spacing--30);padding-right:var(--wp--preset--spacing--30);padding-bottom:8rem;padding-left:var(--wp--preset--spacing--30)"><!-- wp:paragraph {"textColor":"theme-3","fontSize":"small","fontFamily":"openrunde"} -->
+<p class="has-theme-3-color has-text-color has-openrunde-font-family has-small-font-size">Message</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:jetpack/input {"style":{"border":{"style":"solid"}}} /--></div>
-<!-- /wp:jetpack/field-email -->
-
-<!-- wp:jetpack/field-textarea {"id":""} -->
-<div><!-- wp:jetpack/label {"label":"Message"} /-->
-
-<!-- wp:jetpack/input {"type":"textarea","style":{"border":{"style":"solid"}}} /--></div>
-<!-- /wp:jetpack/field-textarea -->
-
-<!-- wp:button {"tagName":"button","type":"submit","lock":{"move":false,"remove":true},"className":"is-style-glossy","style":{"dimensions":{"width":"var:preset|dimension|100"}}} -->
-<div class="wp-block-button is-style-glossy"><button type="submit" class="wp-block-button__link wp-element-button">Send</button></div>
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-glossy","style":{"dimensions":{"width":"var:preset|dimension|100"}}} -->
+<div class="wp-block-button is-style-glossy"><a class="wp-block-button__link wp-element-button">Send</a></div>
 <!-- /wp:button --></div>
-<!-- /wp:jetpack/contact-form --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns -->
 
