@@ -57,6 +57,95 @@ const ipsum: TryBlueprint = {
 };
 
 /**
+ * One of the Mētis theme's own demo sites (https://metis-<starter>.mystagingwebsite.com/):
+ * a whole site built with the theme, imported from that site's export (see
+ * scripts/build-metis-site.py). The export carries its pages, posts and menu, and the
+ * templates, template parts and styles customized in its Site Editor, so the site
+ * here is the one there, with Jetpack for its forms. Its images stay on that site, which WordPress fetches them
+ * from during the import (the host allows cross-origin requests); the import also
+ * points the export's links at the new site.
+ */
+function metisSite(
+  starter: string,
+  site: {
+    name: string;
+    tagline: string;
+    description: string;
+    /** The ID, in the export, of the image that's the site's logo and icon. Exports leave settings out. */
+    logo: number;
+  },
+): TryBlueprint {
+  return {
+    ...metisCard(starter, site.description),
+    steps: (origin) => [
+      {
+        step: "setSiteOptions",
+        options: { blogname: site.name, blogdescription: site.tagline, site_logo: site.logo, site_icon: site.logo },
+      },
+      {
+        step: "installTheme",
+        themeData: { resource: "url", url: `${origin}/demo/metis/metis.zip` },
+        options: { activate: true },
+      },
+      // The sites' contact and newsletter forms are Jetpack's, as the theme's own form patterns are.
+      // Offline mode runs it without connecting the site to WordPress.com.
+      { step: "defineWpConfigConsts", consts: { JETPACK_DEV_DEBUG: true } },
+      {
+        step: "installPlugin",
+        pluginData: { resource: "wordpress.org/plugins", slug: "jetpack" },
+        options: { activate: true },
+      },
+      {
+        step: "runPHP",
+        code: `<?php
+require '/wordpress/wp-load.php';
+if (class_exists('Jetpack')) Jetpack::activate_module('contact-form', false, false);`,
+      },
+      {
+        step: "importWxr",
+        file: { resource: "url", url: `${origin}/demo/metis/${starter}/content.xml` },
+        // The site's writers come along as users, so their posts keep their bylines.
+        authorsMode: "create",
+        importUsers: true,
+      },
+      {
+        step: "runPHP",
+        // The import creates them from their logins alone ("iris-calder", a subscriber).
+        // The site's own account ("metis-writer") writes under the site's name.
+        code: `<?php
+require '/wordpress/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/user.php';
+$admin = get_user_by('login', 'admin')->ID;
+foreach (get_users(['login__not_in' => ['admin']]) as $user) {
+  // An account with no posts to its name isn't a writer; its pages and templates go to the visitor's.
+  if (!count_user_posts($user->ID)) {
+    wp_delete_user($user->ID, $admin);
+    continue;
+  }
+  $name = $user->user_login === ${phpString(`metis-${starter}`)} ? get_bloginfo('name') : ucwords(str_replace('-', ' ', $user->user_login));
+  wp_update_user(['ID' => $user->ID, 'display_name' => $name, 'nickname' => $name, 'role' => 'author']);
+}`,
+      },
+    ],
+  };
+}
+
+/** What the site switcher and the welcome say about a Mētis site. */
+function metisCard(starter: string, description: string) {
+  const design = starter[0].toUpperCase() + starter.slice(1);
+  return {
+    id: `metis-${starter}`,
+    theme: "Mētis",
+    design,
+    description,
+    running: `the ${design} starter site of the Mētis theme`,
+    preview: `/demo/metis/preview-${starter}.jpg`,
+    // Mētis's "Requires at least".
+    requiresWp: "7.1",
+  };
+}
+
+/**
  * A page of a Mētis site, in the order its menu lists them. One of:
  * a page built by stacking the theme's section patterns ("about-a" is `metis/about-a`;
  * its form patterns need Jetpack, which these sites don't have),
@@ -68,8 +157,9 @@ type MetisPage =
   | { title: string; category: string };
 
 /**
- * One of the starter sites of the Mētis theme (https://github.com/WordPress/metis):
- * page templates that each design a whole site. All of them share the theme and its
+ * A starter site of the Mētis theme (https://github.com/WordPress/metis) that has no
+ * demo site of its own to import (see \`metisSite\`), so it's put together here from
+ * the theme's page templates, which each design a whole site. These share the theme and its
  * demo posts, whose images WordPress fetches from metisdemo.mystagingwebsite.com
  * during the import; `starter` names the template that becomes the front page.
  * Each site has its own `pages`, and a menu of them, so it reads as one site
@@ -89,14 +179,7 @@ function metis(
   },
 ): TryBlueprint {
   return {
-    id: `metis-${starter}`,
-    theme: "Mētis",
-    design: starter[0].toUpperCase() + starter.slice(1),
-    description: site.description,
-    running: `the ${starter[0].toUpperCase() + starter.slice(1)} starter site of the Mētis theme`,
-    preview: `/demo/metis/preview-${starter}.jpg`,
-    // Mētis's "Requires at least".
-    requiresWp: "7.1",
+    ...metisCard(starter, site.description),
     steps: (origin) => [
       { step: "setSiteOptions", options: { blogname: site.name, blogdescription: site.tagline } },
       {
@@ -256,32 +339,17 @@ export const tryBlueprints: TryBlueprint[] = [
       { title: "Contact", patterns: ["contact-a"] },
     ],
   }),
-  metis("news", {
+  metisSite("news", {
     name: "Parallel",
-    tagline: "The news, side by side",
+    tagline: "A demo site built with Mētis theme.",
     description: "A newspaper's front page, led by a featured story.",
-    color: "theme-7",
-    pages: [
-      { title: "Latest", posts: true },
-      { title: "Technology", category: "technology" },
-      { title: "Craft", category: "craft" },
-      { title: "Language", category: "language" },
-      { title: "About", patterns: ["infos-d"] },
-      { title: "Subscribe", patterns: ["cta-b"] },
-    ],
+    logo: 222,
   }),
-  metis("magazine", {
-    name: "Almanac",
-    tagline: "A magazine of slow attention",
+  metisSite("magazine", {
+    name: "The Alm",
+    tagline: "A demo site built with Mētis theme.",
     description: "A magazine: the current issue, its makers and the archive.",
-    // The front page is black, which page titles can't be read on. Its black header carries the look instead.
-    color: "theme-4",
-    pages: [
-      { title: "Archive", posts: true },
-      { title: "Essays", category: "essays" },
-      { title: "Crew", patterns: ["infos-d"] },
-      { title: "Subscribe", patterns: ["cta-a"] },
-    ],
+    logo: 155,
   }),
   metis("portfolio", {
     name: "Cora Vale",
@@ -295,28 +363,17 @@ export const tryBlueprints: TryBlueprint[] = [
       { title: "Contact", patterns: ["contact-b"] },
     ],
   }),
-  metis("writer", {
+  metisSite("writer", {
     name: "Iris Calder",
-    tagline: "Books, writings and talks",
+    tagline: "A demo site built with Mētis.",
     description: "An author's home: a new book, its reviews and writings.",
-    color: "theme-8",
-    pages: [
-      { title: "Books", patterns: ["product-list-a", "testimonials-b"] },
-      { title: "Writings", posts: true },
-      { title: "About", patterns: ["about-a"] },
-      { title: "Newsletter", patterns: ["cta-a"] },
-    ],
+    logo: 173,
   }),
-  metis("personal", {
+  metisSite("personal", {
     name: "Ada Fenn",
-    tagline: "Builds and notes",
+    tagline: "A demo site built with Mētis theme.",
     description: "A personal site with selected builds and the latest posts.",
-    color: "theme-9",
-    pages: [
-      { title: "Builds", patterns: ["services-b"] },
-      { title: "Notes", posts: true },
-      { title: "About", patterns: ["about-c"] },
-    ],
+    logo: 237,
   }),
 ];
 
