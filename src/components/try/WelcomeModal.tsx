@@ -31,11 +31,15 @@ export function WelcomeModal({ open, onClose, version, running, onPickSite }: Pr
       <div className="try-welcome__content">
         {version && <p className="try-eyebrow">WordPress {version}</p>}
         <h2 id="try-welcome-title" className="try-heading try-heading--lg">
-          Howdy! Your site is <em>ready</em>
+          Howdy! Your playground is <em>ready</em>
         </h2>
         <p className="try-body">
-          This is a WordPress playground{running && ` running ${running}`}, and you&apos;re logged in as the
+          This is a temporary WordPress site{running && ` running ${running}`}, and you&apos;re logged in as the
           administrator. Look around, change anything you like, and experiment freely.
+        </p>
+        {/* So nobody builds something here expecting to keep it. */}
+        <p className="try-body">
+          Nothing here is saved. When you&apos;re ready for a site of your own, choose Get WordPress.
         </p>
         <div className="try-welcome__actions">
           <button type="button" className="try-btn" onClick={onClose}>
