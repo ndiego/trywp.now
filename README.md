@@ -92,8 +92,9 @@ Today there are seven:
   - **News, Magazine, Writer and Personal** are copies of the theme's own demo sites
     (`https://metis-<site>.mystagingwebsite.com/`), imported from each site's export: its pages, posts,
     menu and writers, and the templates, template parts and styles customized in its Site Editor
-    (`metisSite` in `blueprint.ts`). They run [Jetpack](https://wordpress.org/plugins/jetpack/) in
-    offline mode, since the sites' contact and newsletter forms are Jetpack's.
+    (`metisSite` in `blueprint.ts`). The demo sites' contact and newsletter forms are Jetpack's, which
+    these copies don't run, so each form is redrawn with core blocks: it looks like the form, and
+    does nothing.
   - **Business and Portfolio** have no demo site yet, so they're put together from the theme (`metis`
     in `blueprint.ts`). They share one set of posts; each sets its starter site's design as the Front
     Page template, and has its own pages and menu (`pages` in its definition), so it reads as one
@@ -117,7 +118,8 @@ can't be converted. Swap it for the theme's own export once there is one.
 The four imported sites each have their own content, in `public/demo/metis/<site>/content.xml`. To
 refresh one, export the demo site (Tools → Export → All content) and run
 `python3 scripts/build-metis-site.py <site> <export.xml>`, which drops trashed posts, blanks the
-authors' email addresses, and removes Jetpack's sharing buttons (they need a connected site). Exports
+authors' email addresses, removes Jetpack's sharing buttons, and redraws each Jetpack form with core
+blocks. Exports
 leave settings out, so the site's name, tagline and logo are in its definition in `blueprint.ts`. The
 images stay on the demo sites, and are fetched from there when a visitor's site is built.
 

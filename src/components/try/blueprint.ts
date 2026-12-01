@@ -61,9 +61,10 @@ const ipsum: TryBlueprint = {
  * a whole site built with the theme, imported from that site's export (see
  * scripts/build-metis-site.py). The export carries its pages, posts and menu, and the
  * templates, template parts and styles customized in its Site Editor, so the site
- * here is the one there, with Jetpack for its forms. Its images stay on that site, which WordPress fetches them
- * from during the import (the host allows cross-origin requests); the import also
- * points the export's links at the new site.
+ * here is the one there, except that its Jetpack forms are drawn with core blocks and do
+ * nothing (the demo doesn't run Jetpack). Its images stay on that site, which WordPress fetches them from during the
+ * import (the host allows cross-origin requests); the import also points the export's
+ * links at the new site.
  */
 function metisSite(
   starter: string,
@@ -86,20 +87,6 @@ function metisSite(
         step: "installTheme",
         themeData: { resource: "url", url: `${origin}/demo/metis/metis.zip` },
         options: { activate: true },
-      },
-      // The sites' contact and newsletter forms are Jetpack's, as the theme's own form patterns are.
-      // Offline mode runs it without connecting the site to WordPress.com.
-      { step: "defineWpConfigConsts", consts: { JETPACK_DEV_DEBUG: true } },
-      {
-        step: "installPlugin",
-        pluginData: { resource: "wordpress.org/plugins", slug: "jetpack" },
-        options: { activate: true },
-      },
-      {
-        step: "runPHP",
-        code: `<?php
-require '/wordpress/wp-load.php';
-if (class_exists('Jetpack')) Jetpack::activate_module('contact-form', false, false);`,
       },
       {
         step: "importWxr",
