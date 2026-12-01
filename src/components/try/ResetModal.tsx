@@ -1,5 +1,3 @@
-"use client";
-
 import { TryModal } from "./TryModal";
 
 type Props = { open: boolean; onCancel: () => void; onConfirm: () => void };

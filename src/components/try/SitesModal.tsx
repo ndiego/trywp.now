@@ -1,8 +1,6 @@
-"use client";
-
-import Image from "next/image";
 import { useState, type KeyboardEvent } from "react";
 import { tryBlueprints } from "./blueprint";
+import { asset } from "./config";
 import { TryModal } from "./TryModal";
 
 type Props = {
@@ -65,7 +63,7 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
           >
             <span className="try-site__preview">
               {/* Already loaded: TryWordPress fetches these pictures while the site boots. */}
-              <Image src={site.preview} width={640} height={400} alt="" loading="eager" />
+              <img src={asset(site.preview)} width={640} height={400} alt="" />
               {site.id === currentId && <span className="try-site__current">Current</span>}
             </span>
             <span className="try-site__text">

@@ -7,12 +7,10 @@ import type { StepDefinition } from "@wp-playground/client";
  * browser gives Playground a different service worker than the one inside our iframe.
  * That one knows nothing about the visitor's site, so the tab can't show it.
  *
- * Instead, we open those tabs on our own /preview page, which embeds the URL in an
- * iframe. Embedded under trywp.now, it shares the service worker of the visitor's
+ * Instead, we open those tabs on our own preview page (`previewUrl` in config.ts), which
+ * embeds the URL in an iframe. Embedded under our site, it shares the service worker of the visitor's
  * original tab and reaches the WordPress running there.
  */
-export const PREVIEW_PATH = "/preview";
-
 /**
  * The hosts Playground serves sites from, over https. A `host` starting with "."
  * matches any subdomain of it. `scoped` hosts hold many sites, one per /scope:…/ path.
@@ -51,13 +49,13 @@ export function getPreviewSrc(search: string): string | null {
  * empty named tab first and sets its `location` once the preview is saved, so the
  * returned handle reroutes that too.
  */
-function previewTabsScript(origin: string) {
+function previewTabsScript(previewUrl: string) {
   return `(() => {
-  const previewPage = ${JSON.stringify(origin + PREVIEW_PATH)};
+  const previewPage = ${JSON.stringify(previewUrl)};
   const scope = location.pathname.match(/^\\/scope:[^/]+/)?.[0];
   if (!scope || window.top === window) return;
   const inSite = (url) => url.origin === location.origin && (url.pathname === scope || url.pathname.startsWith(scope + "/"));
-  const previewUrl = (url) => previewPage + (url ? "?url=" + encodeURIComponent(url.href) : "");
+  const previewUrl = (url) => previewPage + (url ? (previewPage.includes("?") ? "&" : "?") + "url=" + encodeURIComponent(url.href) : "");
   const resolve = (url) => {
     try {
       return new URL(String(url), location.href);
@@ -113,14 +111,14 @@ function previewTabsScript(origin: string) {
 }
 
 /** A blueprint step that installs `previewTabsScript` as a must-use plugin. */
-export function previewTabsStep(origin: string): StepDefinition {
+export function previewTabsStep(previewUrl: string): StepDefinition {
   return {
     step: "writeFile",
     path: "/wordpress/wp-content/mu-plugins/trywp-preview-tabs.php",
     data: `<?php
 // Added by trywp.now: opens WordPress's new tabs on trywp.now's preview page.
 function trywp_preview_tabs_script() {
-  echo '<script>' . ${phpString(previewTabsScript(origin))} . '</script>';
+  echo '<script>' . ${phpString(previewTabsScript(previewUrl))} . '</script>';
 }
 add_action('wp_head', 'trywp_preview_tabs_script', 0);
 add_action('admin_head', 'trywp_preview_tabs_script', 0);

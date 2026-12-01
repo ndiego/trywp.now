@@ -1,8 +1,7 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import type { PlaygroundClient, StartPlaygroundWebOptions } from "@wp-playground/client";
 import { PLAYGROUND_REMOTE_URL, getRequestedVersions, getTryBlueprint } from "./blueprint";
+import { getTryConfig } from "./config";
 
 export type BootStatus = { progress: number; caption: string };
 
@@ -51,7 +50,7 @@ export function PlaygroundFrame({ blueprintId, onProgress, onReady, onNavigate, 
         remoteUrl: PLAYGROUND_REMOTE_URL,
         blueprint: getTryBlueprint(
           blueprintId,
-          window.location.origin,
+          getTryConfig(),
           getRequestedVersions(window.location.search),
         ),
         // Same class, but a separately bundled copy, so the nominal types differ.

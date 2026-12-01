@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { WP_GET_URL } from "@/lib/wordpress";
+import { WP_GET_URL } from "../../../lib/wordpress";
 import { destinations, type TryControls } from "../destinations";
 import { ControlIcon } from "../ControlIcon";
 import { prefersReducedMotion } from "../motion";
@@ -27,11 +25,7 @@ function subscribeToPhone(onChange: () => void) {
 
 /** The controls: a floating bar, or on phones a button that opens a menu (PhoneDock). */
 export function FloatingDock(controls: TryControls) {
-  const isPhone = useSyncExternalStore(
-    subscribeToPhone,
-    () => window.matchMedia(PHONE_QUERY).matches,
-    () => false,
-  );
+  const isPhone = useSyncExternalStore(subscribeToPhone, () => window.matchMedia(PHONE_QUERY).matches);
   return isPhone ? <PhoneDock {...controls} /> : <BarDock {...controls} />;
 }
 
@@ -87,7 +81,7 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
     return (
       <button
         // The shared ref holds whichever element is showing; here, this button.
-        ref={dockRef as RefObject<HTMLButtonElement | null>}
+        ref={dockRef as RefObject<HTMLButtonElement>}
         {...placement}
         {...handlers}
         type="button"

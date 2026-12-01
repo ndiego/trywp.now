@@ -37,8 +37,7 @@ const SNAP_EASING_FALLBACK = "cubic-bezier(0.2, 1, 0.3, 1)";
 /** Matches the outline's fade in try.css. */
 const GHOST_FADE_MS = 150;
 
-// The chosen spot lives in localStorage, read through a tiny external store so
-// the prerendered page (which can't know it) hydrates cleanly.
+// The chosen spot lives in localStorage, read through a tiny external store.
 let current: DockPosition | null = null;
 const listeners = new Set<() => void>();
 
@@ -106,7 +105,7 @@ function band(value: number, min: number, max: number) {
  * its placement in CSS.
  */
 export function useDockPosition() {
-  const position = useSyncExternalStore(subscribe, getPosition, () => DEFAULT_POSITION);
+  const position = useSyncExternalStore(subscribe, getPosition);
   const ref = useRef<HTMLElement>(null);
   // The middle of the dock where it was dropped, so the next layout can glide it from there.
   const droppedAt = useRef<Point | null>(null);

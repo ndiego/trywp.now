@@ -1,0 +1,14 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/try/",
+	"steps": [
+		{
+			"step": "activatePlugin",
+			"pluginPath": "try-wordpress/try-wordpress.php"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n// The demo's page, and the child page that shows its previews.\nupdate_option( 'permalink_structure', '/%postname%/' );\n$try = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Try WordPress', 'post_name' => 'try', 'post_content' => '<!-- wp:wporg/try-wordpress /-->' ) );\nwp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Preview', 'post_name' => 'preview', 'post_parent' => $try, 'post_content' => '<!-- wp:wporg/try-wordpress {\"view\":\"preview\"} /-->' ) );\nflush_rewrite_rules();"
+		}
+	]
+}
