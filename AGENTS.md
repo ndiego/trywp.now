@@ -1,9 +1,11 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Try WordPress
 
-# This is NOT the Next.js you know
+A WordPress block (`src/block/`, built with `@wordpress/scripts`) whose app is in `src/components/try/`.
+It builds two ways from the same source: a static site for trywp.now (`npm run build`, in `out/`) and
+the block for WordPress (`npm run build:block`, in `build/try-wordpress/`). See README.md.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- There is no server and no framework: don't add Next.js back, or anything that needs one.
+- WordPress provides React 18 to the block, so keep `react` and `react-dom` on 18 and avoid React 19 APIs.
+- Nothing may assume the site's root: files in `public/` are addressed with `asset()`, and the preview
+  and demo pages with `getTryConfig()` (`src/components/try/config.ts`).
+- After a change, run `npm run lint`, then check both `npm run dev` and `npm run wp` in a browser.

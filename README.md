@@ -17,12 +17,16 @@ and a sibling of the (private) wordpress.org download-page redesign demo, where 
 
 The site picker: the Ipsum blog, or one of the six starter sites of the Mētis theme.
 
-Next.js (App Router), exported as a fully static site.
+A WordPress block, built with `@wordpress/scripts`. trywp.now is a static site that hosts the
+block outside WordPress; on wordpress.org it would be part of the theme (see [The block](#the-block)).
 
 ```sh
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # static site in out/
+npm run dev          # trywp.now at http://localhost:3000, rebuilt on changes
+npm run build        # the static site, in out/
+npm run start        # serves a finished build
+npm run build:block  # the block for WordPress, in build/try-wordpress/
+npm run wp           # the block in a local WordPress, at http://127.0.0.1:9400/try/
 npm run lint
 ```
 
@@ -63,7 +67,7 @@ error with a button to use the latest version instead. Reset keeps the same vers
 
 ## How it's put together
 
-Everything lives in `src/components/try/`; `src/app/page.tsx` renders `TryWordPress`.
+The app lives in `src/components/try/`; the block in `src/block/` starts it (see [The block](#the-block)).
 
 | File | What it does |
 | --- | --- |
@@ -77,7 +81,32 @@ Everything lives in `src/components/try/`; `src/app/page.tsx` renders `TryWordPr
 | `release-art.ts` | Which artwork the welcome shows for each WordPress release (see below). |
 | `preview-tabs.ts` | Keeps WordPress's new tabs on trywp.now (see below). |
 | `browser-support.ts` | Spots browsers that can't run Playground, like the ones inside iOS apps; `UnsupportedNotice.tsx` is what they get instead. |
+| `config.ts` | Where the hosting page keeps things: the demo's files, the preview page, the demo itself. |
 | `try.css` | All of the above's styles. |
+
+### The block
+
+`src/block/` is the block, `wporg/try-wordpress`, laid out like the blocks in
+[wporg-main-2022](https://github.com/WordPress/wporg-main-2022): `block.json`, `index.php` (registers it
+and renders its element), `index.js` (a placeholder for the editor) and `view.tsx` (starts the app in
+that element). It takes one attribute, `view`: `try` for the demo, or `preview` for the page that shows
+previews, which is a child page of the demo's with the slug `preview`.
+
+The render callback tells the app where things are through the element's data attributes: the folder
+holding `public/`'s files (the `wporg_try_wordpress_assets_url` filter), the preview page, and the demo's
+page. The app downloads the themes and demo content itself, so if they're served from another host, that
+host has to allow cross-origin requests.
+
+The same source builds two ways:
+
+- `npm run build:block` leaves React for WordPress to provide (WordPress ships React 18, so that's
+  what this repository uses too). `npm run wp` runs the result in a local WordPress, loaded by the
+  development plugin `try-wordpress.php`, with the two pages from `env/blueprint.json`. Open it at
+  `127.0.0.1`, not `localhost`: the demo's files are only reachable from the address WordPress itself uses.
+  The plugin stands in for the wordpress.org theme on those pages (`env/page-template.php`): a page that
+  holds only the block, styled by the vendored wordpress.org stylesheets, so it looks as trywp.now does.
+- `npm run build` bundles React into the script and writes the two pages that stand in for the
+  WordPress ones (`scripts/site.mjs`), with `public/` copied beside them.
 
 ### Blueprints
 
@@ -137,7 +166,7 @@ with its dimensions.
 Playground serves the site from its sandbox origin, `wpsandbox.wordpress.net/scope:…/`, through a
 service worker. Browsers partition service workers by the site embedding them, so a top-level tab on
 that URL gets a different service worker that knows nothing about the visitor's site, and can't show it.
-A must-use plugin the blueprint installs (`preview-tabs.ts`) opens those tabs on trywp.now's `/preview`
+A must-use plugin the blueprint installs (`preview-tabs.ts`) opens those tabs on trywp.now's `/preview/`
 page instead, which embeds the URL and so reaches the WordPress still running in the visitor's original
 tab. That covers tabs WordPress opens (`window.open()`, links with a `target`) and links the visitor
 opens in a new tab with a middle-click or Cmd/Ctrl/Shift-click. The browser's own "Open link in new tab"
@@ -152,11 +181,11 @@ but its preview hasn't arrived after 15 seconds.
 
 ### Look and feel
 
-The UI uses wordpress.org's design tokens, block styles, fonts (EB Garamond, Inter), and Dashicons. That
-CSS and the fonts and assets it references are vendored into `public/wporg/` and loaded in
-`src/app/layout.tsx` in the order listed in `src/wporg-styles.json`. Refresh them from the live site
-with `python3 scripts/vendor-wporg.py`. The dialogs follow the latest release page's typography. Put
-site-wide CSS in `src/app/globals.css`.
+The UI uses wordpress.org's design tokens, block styles, fonts (EB Garamond, Inter), and Dashicons. On wordpress.org
+the theme provides them. For trywp.now, that
+CSS and the fonts and assets it references are vendored into `public/wporg/`, and the site's pages
+(`scripts/site.mjs`) load it in the order listed in `src/wporg-styles.json`. Refresh them from the live site
+with `python3 scripts/vendor-wporg.py`. The dialogs follow the latest release page's typography.
 
 ## Deployment
 

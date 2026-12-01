@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Icon } from "./icons";
 import type { BrowserSupport } from "./browser-support";

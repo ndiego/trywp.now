@@ -1,6 +1,4 @@
-"use client";
-
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PlaygroundClient } from "@wp-playground/client";
 import {
   DEFAULT_BLUEPRINT_ID,
@@ -12,6 +10,7 @@ import {
   tryBlueprints,
 } from "./blueprint";
 import { getBrowserSupport } from "./browser-support";
+import { asset } from "./config";
 import { FloatingDock } from "./controls/FloatingDock";
 import { MOVE_HINT_ID } from "./controls/useDockPosition";
 import { getActivePath, type TryControls } from "./destinations";
@@ -27,18 +26,16 @@ async function getWordPressVersion(client: PlaygroundClient): Promise<string | n
   return source.match(/\$wp_version\s*=\s*'([^']+)'/)?.[1] ?? null;
 }
 
-const noSubscribe = () => () => {};
-
 /** Full-screen "Try WordPress" experience: a live Playground with floating controls on top. */
 export function TryWordPress() {
   // Which blueprint is running, and a counter that remounts Playground for a fresh boot.
   const [run, setRun] = useState(() => ({
-    // The site asked for with ?site=. Nothing rendered on the server depends on it.
-    blueprintId: typeof window === "undefined" ? DEFAULT_BLUEPRINT_ID : getRequestedBlueprintId(window.location.search),
+    // The site asked for with ?site=.
+    blueprintId: getRequestedBlueprintId(window.location.search),
     session: 0,
   }));
-  // Whether this browser can run Playground: `null` while prerendering, when there's no browser to ask.
-  const support = useSyncExternalStore(noSubscribe, getBrowserSupport, () => null);
+  // Whether this browser can run Playground.
+  const [support] = useState(getBrowserSupport);
   const [client, setClient] = useState<PlaygroundClient | null>(null);
   const [status, setStatus] = useState<BootStatus>({ progress: 0, caption: "Starting WordPress" });
   const [path, setPath] = useState("");
@@ -53,7 +50,7 @@ export function TryWordPress() {
   useEffect(() => {
     const pictures = tryBlueprints.map((site) => {
       const picture = new Image();
-      picture.src = site.preview;
+      picture.src = asset(site.preview);
       picture.decode().catch(() => {});
       return picture;
     });
@@ -137,7 +134,7 @@ export function TryWordPress() {
   };
 
   // An in-app browser would sit on the loader forever; say so, and offer a way out.
-  if (support && support !== "ok") return <UnsupportedNotice support={support} />;
+  if (support !== "ok") return <UnsupportedNotice support={support} />;
 
   return (
     <div className="try">
@@ -153,17 +150,14 @@ export function TryWordPress() {
       </p>
 
       <main className="try-stage">
-        {/* Not until the browser is known to be able to run it. */}
-        {support === "ok" && (
-          <PlaygroundFrame
-            key={`${run.blueprintId}:${run.session}`}
-            blueprintId={run.blueprintId}
-            onProgress={setStatus}
-            onReady={onReady}
-            onNavigate={setPath}
-            onError={onError}
-          />
-        )}
+        <PlaygroundFrame
+          key={`${run.blueprintId}:${run.session}`}
+          blueprintId={run.blueprintId}
+          onProgress={setStatus}
+          onReady={onReady}
+          onNavigate={setPath}
+          onError={onError}
+        />
         {!client && (
           <div className="try-loader">
             {error ? (
@@ -213,7 +207,7 @@ export function TryWordPress() {
         open={welcome === "open" && !!client}
         onClose={closeWelcome}
         version={wpVersion}
-        // Read once the site is up, so in the browser. A release too old for the theme has no demo to name.
+        // A release too old for the theme has no demo to name.
         running={
           client && !isPlainWordPress(run.blueprintId, getRequestedVersions(window.location.search))
             ? getBlueprint(run.blueprintId).running

@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
-import { WP_GET_URL } from "@/lib/wordpress";
+import { WP_GET_URL } from "../../../lib/wordpress";
 import { destinations, type TryControls } from "../destinations";
 import { ControlIcon } from "../ControlIcon";
 import { MOVE_HINT_ID, useDockPosition, type DockPosition } from "./useDockPosition";
@@ -56,7 +54,7 @@ export function PhoneDock({ ready, activePath, goTo, reset, switchSite }: TryCon
       {open && <div className="try-menu-backdrop" onClick={close} />}
 
       <div
-        ref={ref as RefObject<HTMLDivElement | null>}
+        ref={ref as RefObject<HTMLDivElement>}
         {...placement}
         className="try-phone-dock"
         onKeyDown={onKeyDown}

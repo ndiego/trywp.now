@@ -1,6 +1,4 @@
-"use client";
-
-import Image from "next/image";
+import { asset } from "./config";
 import { getReleaseArt } from "./release-art";
 import { TryModal } from "./TryModal";
 
@@ -26,7 +24,7 @@ export function WelcomeModal({ open, onClose, version, running, onPickSite }: Pr
       className={`try-welcome${art ? " try-welcome--art" : ""}`}
     >
       {/* The running release's hero artwork from wordpress.org. */}
-      {art && <Image className="try-welcome__art" src={art.src} width={art.width} height={art.height} alt="" priority />}
+      {art && <img className="try-welcome__art" src={asset(art.src)} width={art.width} height={art.height} alt="" />}
 
       <div className="try-welcome__content">
         {version && <p className="try-eyebrow">WordPress {version}</p>}

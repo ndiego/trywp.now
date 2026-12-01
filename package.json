@@ -4,24 +4,29 @@
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "node scripts/site.mjs dev",
+    "build": "node scripts/site.mjs build",
+    "start": "node scripts/site.mjs serve",
+    "build:block": "wp-scripts build --webpack-src-dir=src/block --output-path=build/try-wordpress",
+    "start:block": "wp-scripts start --webpack-src-dir=src/block --output-path=build/try-wordpress",
+    "lint": "eslint && tsc --noEmit",
+    "wp": "npm run build:block && npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/try-wordpress --mount=./public/wporg:/wordpress/wporg --blueprint=env/blueprint.json"
   },
   "dependencies": {
     "@php-wasm/progress": "^3.1.56",
+    "@wordpress/element": "^10.2.0",
     "@wp-playground/client": "^3.1.56",
-    "next": "16.4.6",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@wordpress/scripts": "33.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0"
   }
 }

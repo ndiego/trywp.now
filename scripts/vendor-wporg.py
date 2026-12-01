@@ -10,7 +10,7 @@ Outputs:
   public/wporg/css/*.css          Theme + block stylesheets (urls rewritten to local copies)
   public/wporg/css/inline-NN.css  Inline <style> blocks from <head> (global styles, layout rules)
   public/wporg/assets/...         Fonts and images referenced by the CSS
-  src/wporg-styles.json           Load order for the stylesheets above (used by src/app/layout.tsx)
+  src/wporg-styles.json           Load order for the stylesheets above (used by scripts/site.mjs)
 """
 import os
 import re

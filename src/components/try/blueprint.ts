@@ -1,4 +1,5 @@
 import type { Blueprint, StepDefinition, SupportedPHPVersion } from "@wp-playground/client";
+import type { TryConfig } from "./config";
 import { previewTabsStep } from "./preview-tabs";
 
 /**
@@ -23,7 +24,7 @@ export type TryBlueprint = {
    * older version (`?wp=`) get plain WordPress instead: its default theme and content.
    */
   requiresWp: string;
-  /** Steps that build this site, run between the shared setup and cleanup. `origin` is ours, for files in public/. */
+  /** Steps that build this site, run between the shared setup and cleanup. `origin` is where public/'s files are served from. */
   steps: (origin: string) => StepDefinition[];
 };
 
@@ -504,7 +505,8 @@ export function isPlainWordPress(id: string, versions: TryVersions): boolean {
  *
  * Reference: https://wordpress.github.io/wordpress-playground/blueprints
  */
-export function getTryBlueprint(id: string, origin: string, versions = DEFAULT_VERSIONS): Blueprint {
+export function getTryBlueprint(id: string, config: TryConfig, versions = DEFAULT_VERSIONS): Blueprint {
+  const origin = config.assetsUrl;
   const blueprint = getBlueprint(id);
   const plain = isPlainWordPress(id, versions);
   return {
@@ -513,14 +515,14 @@ export function getTryBlueprint(id: string, origin: string, versions = DEFAULT_V
     features: { networking: true },
     login: true,
     steps: plain
-      ? [nameAccountStep, ...wapuuAvatarSteps(origin), previewTabsStep(origin)]
+      ? [nameAccountStep, ...wapuuAvatarSteps(origin), previewTabsStep(config.previewUrl)]
       : [
           removeDefaultContentStep,
           nameAccountStep,
           ...blueprint.steps(origin),
           emptyTrashStep,
           ...wapuuAvatarSteps(origin),
-          previewTabsStep(origin),
+          previewTabsStep(config.previewUrl),
         ],
   };
 }

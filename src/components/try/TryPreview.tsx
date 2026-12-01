@@ -1,11 +1,7 @@
-"use client";
-
-import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getTryConfig } from "./config";
 import { Icon } from "./icons";
 import { getPreviewSrc } from "./preview-tabs";
-
-const noSubscribe = () => () => {};
 
 /** How long an empty tab waits for WordPress to send its preview before giving up. */
 const PREVIEW_WAIT_MS = 15_000;
@@ -41,13 +37,13 @@ const notices = {
  * Without a preview to show, it sends the visitor to the demo instead.
  */
 export function TryPreview() {
-  // `null` while prerendering, then the query string once in the browser.
-  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => null);
+  const search = window.location.search;
   // A tab WordPress opened has an opener; one the visitor came to directly doesn't.
-  const opened = useSyncExternalStore(noSubscribe, () => window.opener !== null, () => false);
-  const hasUrl = search !== null && new URLSearchParams(search).has("url");
-  const src = search === null ? null : getPreviewSrc(search);
-  const waiting = search !== null && !hasUrl && opened;
+  const opened = window.opener !== null;
+  const hasUrl = new URLSearchParams(search).has("url");
+  const src = getPreviewSrc(search);
+  // WordPress opened the tab and hasn't pointed it at its preview yet.
+  const waiting = !hasUrl && opened;
 
   const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
@@ -57,7 +53,7 @@ export function TryPreview() {
   }, [waiting]);
 
   let notice: (typeof notices)[keyof typeof notices] | null = null;
-  if (search !== null && !src) {
+  if (!src) {
     if (hasUrl) notice = notices.unavailable;
     else if (!opened) notice = notices.direct;
     else if (gaveUp) notice = notices.lost;
@@ -78,18 +74,16 @@ export function TryPreview() {
                 {notice.heading} <em>{notice.accent}</em>
               </h1>
               <p className="try-body">{notice.body}</p>
-              <Link className="try-btn" href="/">
+              <a className="try-btn" href={getTryConfig().homeUrl}>
                 {notice.action}
-              </Link>
+              </a>
             </div>
           </main>
         ) : (
-          // Blank while prerendering, so a direct visit doesn't flash the loader.
-          waiting && (
-            <div className="try-loader" role="status" aria-live="polite">
-              <p className="try-loader__title">Generating preview</p>
-            </div>
-          )
+          // Still waiting for WordPress to send the preview.
+          <div className="try-loader" role="status" aria-live="polite">
+            <p className="try-loader__title">Generating preview</p>
+          </div>
         )}
       </div>
     </div>

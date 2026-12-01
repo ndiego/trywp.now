@@ -1070,7 +1070,7 @@
 		padding: 4px 6px;
 		font-size: 9px;
 	}
-	/* Phones get PhoneDock instead; hidden here too so the prerendered bar doesn't flash. */
+	/* Phones get PhoneDock instead (see FloatingDock.tsx). */
 	.try-dock {
 		display: none;
 	}
