@@ -940,6 +940,11 @@
 	margin: 32px 0;
 }
 
+/* The reminder that the site is temporary: a paragraph's space below the welcome, not a section's. */
+.try-welcome__content .try-body + .try-body {
+	margin-top: -12px;
+}
+
 /* Start exploring, with the way to the other sites beside it. */
 .try-welcome__actions {
 	display: flex;

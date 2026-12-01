@@ -10,7 +10,7 @@ and a sibling of the (private) wordpress.org download-page redesign demo, where 
 
 | | |
 | --- | --- |
-| ![The welcome dialog: "Howdy! Your site is ready".](.github/screenshots/welcome.jpg) | ![The Ipsum blog with the control bar.](.github/screenshots/site.jpg) |
+| ![The welcome dialog: "Howdy! Your playground is ready".](.github/screenshots/welcome.jpg) | ![The Ipsum blog with the control bar.](.github/screenshots/site.jpg) |
 | The welcome names the WordPress version and the site that's running. | The control bar floats over the site and can be dragged to six spots. |
 
 ![The site picker: seven sites to try, each with a picture.](.github/screenshots/sites.jpg)

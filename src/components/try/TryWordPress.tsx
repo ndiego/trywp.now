@@ -149,7 +149,7 @@ export function TryWordPress() {
 
       {/* Tells screen readers when a fresh site starts loading and when it's ready; the loader is for the eyes. */}
       <p className="screen-reader-text" role="status">
-        {error ? "" : client ? "Your WordPress site is ready." : "Setting up your WordPress site."}
+        {error ? "" : client ? "Your WordPress playground is ready." : "Setting up your WordPress playground."}
       </p>
 
       <main className="try-stage">
@@ -189,7 +189,7 @@ export function TryWordPress() {
             ) : (
               <>
                 <p id="try-loader-title" className="try-loader__title">
-                  Setting up your WordPress site
+                  Setting up your WordPress playground
                 </p>
                 <div
                   className="try-loader__bar"
