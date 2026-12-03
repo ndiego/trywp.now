@@ -1,4 +1,5 @@
 import type { Blueprint, StepDefinition, SupportedPHPVersion } from "@wp-playground/client";
+import { __, sprintf } from "@wordpress/i18n";
 import type { TryConfig } from "./config";
 import { previewTabsStep } from "./preview-tabs";
 
@@ -36,9 +37,10 @@ export type TryBlueprint = {
 const ipsum: TryBlueprint = {
   id: "ipsum",
   theme: "Ipsum",
-  design: "Blog",
-  description: "The new default theme: a blank canvas for a blog.",
-  running: "Ipsum, the new default theme",
+  design: __("Blog", "wporg"),
+  description: __("The new default theme: a blank canvas for a blog.", "wporg"),
+  /* translators: Finishes "This is a temporary WordPress site running …". */
+  running: __("Ipsum, the new default theme", "wporg"),
   preview: "/demo/ipsum/preview.jpg",
   // Ipsum's "Requires at least".
   requiresWp: "7.2",
@@ -118,15 +120,29 @@ foreach (get_users(['login__not_in' => ['admin']]) as $user) {
   };
 }
 
+/** The Mētis theme's starter sites, by the name the theme's files use. */
+const metisDesigns: Record<string, string> = {
+  business: __("Business", "wporg"),
+  news: __("News", "wporg"),
+  magazine: __("Magazine", "wporg"),
+  portfolio: __("Portfolio", "wporg"),
+  writer: __("Writer", "wporg"),
+  personal: __("Personal", "wporg"),
+};
+
 /** What the site switcher and the welcome say about a Mētis site. */
 function metisCard(starter: string, description: string) {
-  const design = starter[0].toUpperCase() + starter.slice(1);
+  const design = metisDesigns[starter];
   return {
     id: `metis-${starter}`,
     theme: "Mētis",
     design,
     description,
-    running: `the ${design} starter site of the Mētis theme`,
+    running: sprintf(
+      /* translators: %s: A starter site, like "Business". Finishes "This is a temporary WordPress site running …". */
+      __("the %s starter site of the Mētis theme", "wporg"),
+      design,
+    ),
     preview: `/demo/metis/preview-${starter}.jpg`,
     // Mētis's "Requires at least".
     requiresWp: "7.1",
@@ -318,7 +334,7 @@ export const tryBlueprints: TryBlueprint[] = [
   metis("business", {
     name: "Landmark",
     tagline: "A studio for brands in motion",
-    description: "A studio's site: services, clients, team and pricing.",
+    description: __("A studio's site: services, clients, team and pricing.", "wporg"),
     color: "theme-11",
     pages: [
       { title: "Work", patterns: ["work-a"] },
@@ -330,19 +346,19 @@ export const tryBlueprints: TryBlueprint[] = [
   metisSite("news", {
     name: "Parallel",
     tagline: "A demo site built with Mētis theme.",
-    description: "A newspaper's front page, led by a featured story.",
+    description: __("A newspaper's front page, led by a featured story.", "wporg"),
     logo: 222,
   }),
   metisSite("magazine", {
     name: "The Alm",
     tagline: "A demo site built with Mētis theme.",
-    description: "A magazine: the current issue, its makers and the archive.",
+    description: __("A magazine: the current issue, its makers and the archive.", "wporg"),
     logo: 155,
   }),
   metis("portfolio", {
     name: "Cora Vale",
     tagline: "Selected work",
-    description: "A designer's portfolio, with awards and a playlist.",
+    description: __("A designer's portfolio, with awards and a playlist.", "wporg"),
     color: "theme-10",
     pages: [
       { title: "Work", patterns: ["work-a"] },
@@ -354,13 +370,13 @@ export const tryBlueprints: TryBlueprint[] = [
   metisSite("writer", {
     name: "Iris Calder",
     tagline: "A demo site built with Mētis.",
-    description: "An author's home: a new book, its reviews and writings.",
+    description: __("An author's home: a new book, its reviews and writings.", "wporg"),
     logo: 173,
   }),
   metisSite("personal", {
     name: "Ada Fenn",
     tagline: "A demo site built with Mētis theme.",
-    description: "A personal site with selected builds and the latest posts.",
+    description: __("A personal site with selected builds and the latest posts.", "wporg"),
     logo: 237,
   }),
 ];

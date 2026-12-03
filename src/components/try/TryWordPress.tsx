@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { __, sprintf } from "@wordpress/i18n";
 import type { PlaygroundClient } from "@wp-playground/client";
 import {
   DEFAULT_BLUEPRINT_ID,
@@ -37,7 +38,7 @@ export function TryWordPress() {
   // Whether this browser can run Playground.
   const [support] = useState(getBrowserSupport);
   const [client, setClient] = useState<PlaygroundClient | null>(null);
-  const [status, setStatus] = useState<BootStatus>({ progress: 0, caption: "Starting WordPress" });
+  const [status, setStatus] = useState<BootStatus>({ progress: 0, caption: __("Starting WordPress", "wporg") });
   const [path, setPath] = useState("");
   // Why the boot failed, and the WordPress version asked for with ?wp= (null for the default).
   const [error, setError] = useState<{ message: string; wp: string | null } | null>(null);
@@ -63,7 +64,7 @@ export function TryWordPress() {
     setClient(null);
     setPath("");
     setError(null);
-    setStatus({ progress: 0, caption: "Starting a fresh site" });
+    setStatus({ progress: 0, caption: __("Starting a fresh site", "wporg") });
     setRun((r) => ({ blueprintId: blueprintId ?? r.blueprintId, session: r.session + 1 }));
   }, []);
   const reset = useCallback(() => boot(), [boot]);
@@ -93,8 +94,15 @@ export function TryWordPress() {
     const { wp } = getRequestedVersions(window.location.search);
     setError(
       wp === DEFAULT_VERSIONS.wp
-        ? { message: "WordPress couldn't start in this browser.", wp: null }
-        : { message: `WordPress ${wp} couldn't start. It may not be a version that can run here.`, wp },
+        ? { message: __("WordPress couldn't start in this browser.", "wporg"), wp: null }
+        : {
+            message: sprintf(
+              /* translators: %s: WordPress version number, like 6.8. */
+              __("WordPress %s couldn't start. It may not be a version that can run here.", "wporg"),
+              wp,
+            ),
+            wp,
+          },
     );
   }, []);
 
@@ -138,15 +146,19 @@ export function TryWordPress() {
 
   return (
     <div className="try">
-      <h1 className="screen-reader-text">Try WordPress</h1>
+      <h1 className="screen-reader-text">{__("Try WordPress", "wporg")}</h1>
       <FloatingDock {...controls} />
       <p id={MOVE_HINT_ID} hidden>
-        Hold Shift and press an arrow key to move these controls.
+        {__("Hold Shift and press an arrow key to move these controls.", "wporg")}
       </p>
 
       {/* Tells screen readers when a fresh site starts loading and when it's ready; the loader is for the eyes. */}
       <p className="screen-reader-text" role="status">
-        {error ? "" : client ? "Your WordPress playground is ready." : "Setting up your WordPress playground."}
+        {error
+          ? ""
+          : client
+            ? __("Your WordPress playground is ready.", "wporg")
+            : __("Setting up your WordPress playground.", "wporg")}
       </p>
 
       <main className="try-stage">
@@ -169,13 +181,13 @@ export function TryWordPress() {
                   {error.wp && (
                     <div className="wp-block-button">
                       <button type="button" className="wp-block-button__link wp-element-button" onClick={bootLatest}>
-                        Use the latest version
+                        {__("Use the latest version", "wporg")}
                       </button>
                     </div>
                   )}
                   <div className={`wp-block-button${error.wp ? " is-style-outline" : ""}`}>
                     <button type="button" className="wp-block-button__link wp-element-button" onClick={reset}>
-                      Try again
+                      {__("Try again", "wporg")}
                     </button>
                   </div>
                 </div>
@@ -183,7 +195,7 @@ export function TryWordPress() {
             ) : (
               <>
                 <p id="try-loader-title" className="try-loader__title">
-                  Setting up your WordPress playground
+                  {__("Setting up your WordPress playground", "wporg")}
                 </p>
                 <div
                   className="try-loader__bar"

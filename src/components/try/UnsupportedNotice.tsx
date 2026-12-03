@@ -1,20 +1,29 @@
 import { useState } from "react";
+import { __ } from "@wordpress/i18n";
+import { emphasize } from "./emphasize";
 import { Icon } from "./icons";
 import type { BrowserSupport } from "./browser-support";
 
-const inApp = {
-  heading: "Open this in your",
-  accent: "browser",
-  body: "This page runs a real WordPress site right on your device, and the browser inside this app can't do that. Open it in Safari or another browser and you'll have a site to explore in a few seconds.",
+/** What a notice says. The heading's `<em>` is set in its italic. */
+type Notice = { heading: string; body: string };
+
+const inApp: Notice = {
+  heading: __("Open this in your <em>browser</em>", "wporg"),
+  body: __(
+    "This page runs a real WordPress site right on your device, and the browser inside this app can't do that. Open it in Safari or another browser and you'll have a site to explore in a few seconds.",
+    "wporg",
+  ),
 };
 
-const notices: Record<Exclude<BrowserSupport, "ok">, typeof inApp> = {
+const notices: Record<Exclude<BrowserSupport, "ok">, Notice> = {
   "in-app": inApp,
   "x-app": inApp,
   unsupported: {
-    heading: "This browser can't run",
-    accent: "WordPress",
-    body: "This page runs a real WordPress site right on your device, which needs a feature this browser doesn't have or has turned off. Try another browser, or a regular window if this one is private.",
+    heading: __("This browser can't run <em>WordPress</em>", "wporg"),
+    body: __(
+      "This page runs a real WordPress site right on your device, which needs a feature this browser doesn't have or has turned off. Try another browser, or a regular window if this one is private.",
+      "wporg",
+    ),
   },
 };
 
@@ -46,20 +55,18 @@ export function UnsupportedNotice({ support }: { support: Exclude<BrowserSupport
             <span className="try-notice__logo">
               <Icon name="wordpress" size={40} />
             </span>
-            <h1 className="try-heading">
-              {notice.heading} <em>{notice.accent}</em>
-            </h1>
+            <h1 className="try-heading">{emphasize(notice.heading)}</h1>
             <p className="try-body">{notice.body}</p>
             <div className="try-notice__actions">
               {support === "in-app" && (
                 // iOS hands this scheme to Safari. Tested by Playground in LinkedIn's browser.
                 <a className="try-btn" href={window.location.href.replace(/^https?:\/\//, "x-safari-https://")}>
-                  Open in Safari
+                  {__("Open in Safari", "wporg")}
                 </a>
               )}
               {support === "x-app" && (
                 <button type="button" className="try-btn" onClick={share}>
-                  Share link
+                  {__("Share link", "wporg")}
                 </button>
               )}
               <button
@@ -67,7 +74,7 @@ export function UnsupportedNotice({ support }: { support: Exclude<BrowserSupport
                 className={`try-btn${support === "unsupported" ? "" : " try-btn--text"}`}
                 onClick={copy}
               >
-                <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
+                <span aria-live="polite">{copied ? __("Copied", "wporg") : __("Copy link", "wporg")}</span>
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { __ } from "@wordpress/i18n";
 import type { PlaygroundClient, StartPlaygroundWebOptions } from "@wp-playground/client";
 import { PLAYGROUND_REMOTE_URL, getRequestedVersions, getTryBlueprint } from "./blueprint";
 import { getTryConfig } from "./config";
@@ -29,7 +30,7 @@ export function PlaygroundFrame({ blueprintId, onProgress, onReady, onNavigate, 
   useEffect(() => {
     const container = containerRef.current!;
     const iframe = document.createElement("iframe");
-    iframe.title = "WordPress Playground";
+    iframe.title = __("WordPress Playground", "wporg");
     iframe.className = "try-frame__iframe";
     container.appendChild(iframe);
     let cancelled = false;

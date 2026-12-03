@@ -1,6 +1,8 @@
 import { useState, type KeyboardEvent } from "react";
+import { __ } from "@wordpress/i18n";
 import { tryBlueprints } from "./blueprint";
 import { asset } from "./config";
+import { emphasize } from "./emphasize";
 import { TryModal } from "./TryModal";
 import { useIsPhone } from "./useIsPhone";
 
@@ -30,12 +32,12 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
   const changed = chosenId !== currentId;
   const cancel = (
     <button key="cancel" type="button" className="try-btn try-btn--text" onClick={onCancel}>
-      Cancel
+      {__("Cancel", "wporg")}
     </button>
   );
   const confirm = (
     <button key="confirm" type="button" className="try-btn" disabled={!changed} onClick={() => onSwitch(chosenId)}>
-      Switch site
+      {__("Switch site", "wporg")}
     </button>
   );
   // As in ResetModal: the main button last in a row, first in a phone's stack.
@@ -59,9 +61,9 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
   return (
     <>
       <h2 id="try-sites-title" className="try-heading">
-        Try another <em>site</em>
+        {emphasize(__("Try another <em>site</em>", "wporg"))}
       </h2>
-      <p className="try-body">Each one is a real WordPress site with its own theme and content.</p>
+      <p className="try-body">{__("Each one is a real WordPress site with its own theme and content.", "wporg")}</p>
 
       <div className="try-sites__grid" role="radiogroup" aria-labelledby="try-sites-title" onKeyDown={onKeyDown}>
         {tryBlueprints.map((site) => (
@@ -77,7 +79,7 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
             <span className="try-site__preview">
               {/* Already loaded: TryWordPress fetches these pictures while the site boots. */}
               <img src={asset(site.preview)} width={640} height={400} alt="" />
-              {site.id === currentId && <span className="try-site__current">Current</span>}
+              {site.id === currentId && <span className="try-site__current">{__("Current", "wporg")}</span>}
             </span>
             <span className="try-site__text">
               <span className="try-site__theme">{site.theme}</span>
@@ -90,7 +92,7 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
 
       <div className="try-modal__actions try-sites__actions">
         <p className="try-sites__note" aria-live="polite">
-          {changed && "Switching starts a fresh site. Anything you've changed here will be gone."}
+          {changed && __("Switching starts a fresh site. Anything you've changed here will be gone.", "wporg")}
         </p>
         {actions}
       </div>

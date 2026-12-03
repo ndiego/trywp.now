@@ -1,4 +1,6 @@
+import { __, sprintf } from "@wordpress/i18n";
 import { asset } from "./config";
+import { emphasize } from "./emphasize";
 import { getReleaseArt } from "./release-art";
 import { TryModal } from "./TryModal";
 
@@ -27,24 +29,43 @@ export function WelcomeModal({ open, onClose, version, running, onPickSite }: Pr
       {art && <img className="try-welcome__art" src={asset(art.src)} width={art.width} height={art.height} alt="" />}
 
       <div className="try-welcome__content">
-        {version && <p className="try-eyebrow">WordPress {version}</p>}
+        {version && (
+          <p className="try-eyebrow">
+            {sprintf(
+              /* translators: %s: WordPress version number, like 7.1.2. */
+              __("WordPress %s", "wporg"),
+              version,
+            )}
+          </p>
+        )}
         <h2 id="try-welcome-title" className="try-heading try-heading--lg">
-          Howdy! Your playground is <em>ready</em>
+          {emphasize(__("Howdy! Your playground is <em>ready</em>", "wporg"))}
         </h2>
         <p className="try-body">
-          This is a temporary WordPress site{running && ` running ${running}`}, and you&apos;re logged in as the
-          administrator. Look around, change anything you like, and experiment freely.
+          {running
+            ? sprintf(
+                /* translators: %s: What the site runs, like "Ipsum, the new default theme". */
+                __(
+                  "This is a temporary WordPress site running %s, and you're logged in as the administrator. Look around, change anything you like, and experiment freely.",
+                  "wporg",
+                ),
+                running,
+              )
+            : __(
+                "This is a temporary WordPress site, and you're logged in as the administrator. Look around, change anything you like, and experiment freely.",
+                "wporg",
+              )}
         </p>
         {/* So nobody builds something here expecting to keep it. */}
         <p className="try-body">
-          Nothing here is saved. When you&apos;re ready for a site of your own, choose Get WordPress.
+          {__("Nothing here is saved. When you're ready for a site of your own, choose Get WordPress.", "wporg")}
         </p>
         <div className="try-welcome__actions">
           <button type="button" className="try-btn" onClick={onClose}>
-            Start exploring
+            {__("Start exploring", "wporg")}
           </button>
           <button type="button" className="try-btn try-btn--text" onClick={onPickSite}>
-            Try another site
+            {__("Try another site", "wporg")}
           </button>
         </div>
       </div>
