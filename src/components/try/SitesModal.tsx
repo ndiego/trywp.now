@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import { tryBlueprints } from "./blueprint";
 import { asset } from "./config";
 import { TryModal } from "./TryModal";
+import { useIsPhone } from "./useIsPhone";
 
 type Props = {
   open: boolean;
@@ -27,6 +28,18 @@ export function SitesModal({ open, currentId, onCancel, onSwitch }: Props) {
 function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
   const [chosenId, setChosenId] = useState(currentId);
   const changed = chosenId !== currentId;
+  const cancel = (
+    <button key="cancel" type="button" className="try-btn try-btn--text" onClick={onCancel}>
+      Cancel
+    </button>
+  );
+  const confirm = (
+    <button key="confirm" type="button" className="try-btn" disabled={!changed} onClick={() => onSwitch(chosenId)}>
+      Switch site
+    </button>
+  );
+  // As in ResetModal: the main button last in a row, first in a phone's stack.
+  const actions = useIsPhone() ? [confirm, cancel] : [cancel, confirm];
 
   // A radio group is one stop for Tab, and the arrow keys move through it, choosing as they go.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -79,12 +92,7 @@ function SitePicker({ currentId, onCancel, onSwitch }: Omit<Props, "open">) {
         <p className="try-sites__note" aria-live="polite">
           {changed && "Switching starts a fresh site. Anything you've changed here will be gone."}
         </p>
-        <button type="button" className="try-btn try-btn--text" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="button" className="try-btn" disabled={!changed} onClick={() => onSwitch(chosenId)}>
-          Switch site
-        </button>
+        {actions}
       </div>
     </>
   );

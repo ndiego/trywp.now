@@ -1078,7 +1078,7 @@
 		padding: 4px 6px;
 		font-size: 9px;
 	}
-	/* Buttons fill the dialog's width and stack, the main one first. */
+	/* Buttons fill the dialog's width and stack, the main one first (ResetModal and SitesModal put it first). */
 	.try-btn {
 		width: 100%;
 	}
@@ -1087,9 +1087,6 @@
 	.try-notice__actions {
 		flex-direction: column;
 		align-items: stretch;
-	}
-	.try-modal__actions .try-btn--text {
-		order: 1;
 	}
 	.try-sites__note {
 		flex: none;
