@@ -15,6 +15,7 @@
   "dependencies": {
     "@php-wasm/progress": "^3.1.56",
     "@wordpress/element": "^10.2.0",
+    "@wordpress/i18n": "^7.3.0",
     "@wp-playground/client": "^3.1.56",
     "react": "18.3.1",
     "react-dom": "18.3.1"

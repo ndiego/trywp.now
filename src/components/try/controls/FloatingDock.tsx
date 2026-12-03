@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { __ } from "@wordpress/i18n";
 import { WP_GET_URL } from "../../../lib/wordpress";
 import { destinations, type TryControls } from "../destinations";
 import { ControlIcon } from "../ControlIcon";
@@ -78,8 +79,8 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
         {...handlers}
         type="button"
         className="try-dark try-dock-collapsed"
-        aria-label="Show WordPress controls"
-        data-tip="Show controls"
+        aria-label={__("Show WordPress controls", "wporg")}
+        data-tip={__("Show controls", "wporg")}
         onClick={() => {
           reopened.current = true;
           setPhase(prefersReducedMotion() ? "open" : "opening");
@@ -96,7 +97,7 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
       {...placement}
       {...handlers}
       className={`try-dark try-dock${phase === "open" ? "" : ` try-dock--${phase}`}${tipsHidden ? " try-dock--quiet" : ""}`}
-      aria-label="Try WordPress controls"
+      aria-label={__("Try WordPress controls", "wporg")}
       aria-describedby={MOVE_HINT_ID}
       onKeyDown={(e) => {
         handlers.onKeyDown(e);
@@ -108,8 +109,8 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
       {/* Opens in a new tab so the visitor's Playground site keeps running. */}
       <a className="try-cta" href={WP_GET_URL} target="_blank" rel="noopener">
         <ControlIcon icon="wordpress" dashicon="wordpress" />
-        <span className="try-dock__text">Get WordPress</span>
-        <span className="screen-reader-text">(opens in a new tab)</span>
+        <span className="try-dock__text">{__("Get WordPress", "wporg")}</span>
+        <span className="screen-reader-text">{__("(opens in a new tab)", "wporg")}</span>
       </a>
 
       <span className="try-divider" aria-hidden="true" />
@@ -138,8 +139,8 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
       <button
         type="button"
         className="try-icon-button"
-        aria-label="Try another site"
-        data-tip="Try another site"
+        aria-label={__("Try another site", "wporg")}
+        data-tip={__("Try another site", "wporg")}
         aria-disabled={!ready || undefined}
         onClick={() => ready && switchSite()}
       >
@@ -148,8 +149,8 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
       <button
         type="button"
         className="try-icon-button"
-        aria-label="Reset site"
-        data-tip="Reset site"
+        aria-label={__("Reset site", "wporg")}
+        data-tip={__("Reset site", "wporg")}
         aria-disabled={!ready || undefined}
         onClick={() => ready && reset()}
       >
@@ -158,8 +159,8 @@ function BarDock({ ready, activePath, goTo, reset, switchSite }: TryControls) {
       <button
         type="button"
         className="try-icon-button try-dock__hide"
-        aria-label="Hide controls"
-        data-tip="Hide controls"
+        aria-label={__("Hide controls", "wporg")}
+        data-tip={__("Hide controls", "wporg")}
         onClick={() => setPhase(prefersReducedMotion() ? "collapsed" : "closing")}
       >
         <ControlIcon icon="close" dashicon="no-alt" size={20} />

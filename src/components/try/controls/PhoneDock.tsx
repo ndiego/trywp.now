@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { __ } from "@wordpress/i18n";
 import { WP_GET_URL } from "../../../lib/wordpress";
 import { destinations, type TryControls } from "../destinations";
 import { ControlIcon } from "../ControlIcon";
@@ -64,7 +65,7 @@ export function PhoneDock({ ready, activePath, goTo, reset, switchSite }: TryCon
           {...handlers}
           type="button"
           className="try-dark try-dock-collapsed"
-          aria-label={open ? "Close WordPress controls" : "WordPress controls"}
+          aria-label={open ? __("Close WordPress controls", "wporg") : __("WordPress controls", "wporg")}
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
           aria-describedby={MOVE_HINT_ID}
@@ -75,7 +76,7 @@ export function PhoneDock({ ready, activePath, goTo, reset, switchSite }: TryCon
 
         {/* After the button, so Tab goes from it into the menu; it's placed by CSS either way. */}
         {open && (
-          <nav ref={menuRef} id={menuId} className="try-dark try-menu" aria-label="Try WordPress controls">
+          <nav ref={menuRef} id={menuId} className="try-dark try-menu" aria-label={__("Try WordPress controls", "wporg")}>
             {destinations
               .filter((d) => d.primary)
               .map((d) => (
@@ -99,7 +100,7 @@ export function PhoneDock({ ready, activePath, goTo, reset, switchSite }: TryCon
               onClick={ready ? choose(switchSite) : undefined}
             >
               <ControlIcon icon="category" dashicon="screenoptions" size={24} />
-              Try Another Site
+              {__("Try Another Site", "wporg")}
             </button>
             <button
               type="button"
@@ -108,13 +109,13 @@ export function PhoneDock({ ready, activePath, goTo, reset, switchSite }: TryCon
               onClick={ready ? choose(reset) : undefined}
             >
               <ControlIcon icon="rotateRight" dashicon="update" size={24} />
-              Reset Site
+              {__("Reset Site", "wporg")}
             </button>
             {/* Opens in a new tab so the visitor's Playground site keeps running. */}
             <a className="try-cta try-menu__cta" href={WP_GET_URL} target="_blank" rel="noopener" onClick={close}>
               <ControlIcon icon="wordpress" dashicon="wordpress" />
-              Get WordPress
-              <span className="screen-reader-text">(opens in a new tab)</span>
+              {__("Get WordPress", "wporg")}
+              <span className="screen-reader-text">{__("(opens in a new tab)", "wporg")}</span>
             </a>
           </nav>
         )}

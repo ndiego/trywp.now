@@ -98,6 +98,12 @@ holding `public/`'s files (the `wporg_try_wordpress_assets_url` filter), the pre
 page. The app downloads the themes and demo content itself, so if they're served from another host, that
 host has to allow cross-origin requests.
 
+What the app says is translatable: its text goes through `__()` from `@wordpress/i18n` in the `wporg`
+text domain, wordpress.org's own, so on WordPress it's translated with the rest of the site (trywp.now
+has no translations, and shows the English). A heading's italic word is an `<em>` inside the string
+(`emphasize.tsx`), so a translation can put the emphasis where it belongs. Not translated: Playground's
+own captions while a site starts, and the demo sites' content.
+
 The same source builds two ways: `npm run build` bundles React into the block's script and writes the two
 pages that stand in for the WordPress ones (`scripts/site.mjs`), with `public/` copied beside them; and
 `npm run build:theme` builds it for WordPress, which provides React (WordPress ships React 18, so that's

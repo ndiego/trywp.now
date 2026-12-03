@@ -1,3 +1,4 @@
+import { __ } from "@wordpress/i18n";
 import type { IconName } from "./icons";
 
 /**
@@ -14,17 +15,17 @@ export type Destination = {
 
 /** WordPress screens the controls offer as one-step destinations. */
 export const destinations: Destination[] = [
-  { label: "Homepage", path: "/", icon: "home", dashicon: "admin-home", primary: true },
-  { label: "Dashboard", path: "/wp-admin/", icon: "dashboard", dashicon: "dashboard", primary: true },
+  { label: __("Homepage", "wporg"), path: "/", icon: "home", dashicon: "admin-home", primary: true },
+  { label: __("Dashboard", "wporg"), path: "/wp-admin/", icon: "dashboard", dashicon: "dashboard", primary: true },
   {
-    label: "Edit Site",
+    label: __("Edit Site", "wporg"),
     path: "/wp-admin/site-editor.php",
     icon: "layout",
     dashicon: "admin-appearance",
     primary: true,
   },
-  { label: "Plugins", path: "/wp-admin/plugins.php", icon: "plugins", dashicon: "admin-plugins" },
-  { label: "Themes", path: "/wp-admin/themes.php", icon: "brush", dashicon: "admin-appearance" },
+  { label: __("Plugins", "wporg"), path: "/wp-admin/plugins.php", icon: "plugins", dashicon: "admin-plugins" },
+  { label: __("Themes", "wporg"), path: "/wp-admin/themes.php", icon: "brush", dashicon: "admin-appearance" },
 ];
 
 /** The destination with the longest matching path prefix ("/" matches the whole front end). */

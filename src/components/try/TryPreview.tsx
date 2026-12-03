@@ -1,33 +1,41 @@
 import { useEffect, useState } from "react";
+import { __ } from "@wordpress/i18n";
 import { getTryConfig } from "./config";
+import { emphasize } from "./emphasize";
 import { Icon } from "./icons";
 import { getPreviewSrc } from "./preview-tabs";
 
 /** How long an empty tab waits for WordPress to send its preview before giving up. */
 const PREVIEW_WAIT_MS = 15_000;
 
-/** What to say when there's no preview to show. The `accent` word is set in the heading's italic. */
+/** What to say when there's no preview to show. The heading's `<em>` is set in its italic. */
 const notices = {
   /** Someone came here directly, not from WordPress. */
   direct: {
-    heading: "Howdy! There's nothing to preview",
-    accent: "yet",
-    body: "This page shows previews from a WordPress site running in your browser. Start one and you'll have a real site to explore in a few seconds, with nothing to sign up for or install.",
-    action: "Try WordPress",
+    heading: __("Howdy! There's nothing to preview <em>yet</em>", "wporg"),
+    body: __(
+      "This page shows previews from a WordPress site running in your browser. Start one and you'll have a real site to explore in a few seconds, with nothing to sign up for or install.",
+      "wporg",
+    ),
+    action: __("Try WordPress", "wporg"),
   },
   /** WordPress opened the tab but its preview never arrived. */
   lost: {
-    heading: "This preview got",
-    accent: "lost",
-    body: "It never arrived from your site. Go back to the tab your site is running in and try the preview again, or start a fresh site here.",
-    action: "Start a fresh site",
+    heading: __("This preview got <em>lost</em>", "wporg"),
+    body: __(
+      "It never arrived from your site. Go back to the tab your site is running in and try the preview again, or start a fresh site here.",
+      "wporg",
+    ),
+    action: __("Start a fresh site", "wporg"),
   },
   /** The address isn't a page of a Playground site. */
   unavailable: {
-    heading: "This preview isn't",
-    accent: "available",
-    body: "Previews only work for a WordPress site running in your browser, and this link doesn't lead to one. You can start a site of your own in a few seconds.",
-    action: "Try WordPress",
+    heading: __("This preview isn't <em>available</em>", "wporg"),
+    body: __(
+      "Previews only work for a WordPress site running in your browser, and this link doesn't lead to one. You can start a site of your own in a few seconds.",
+      "wporg",
+    ),
+    action: __("Try WordPress", "wporg"),
   },
 };
 
@@ -63,16 +71,14 @@ export function TryPreview() {
     <div className="try">
       <div className="try-stage">
         {src ? (
-          <iframe title="WordPress preview" className="try-frame__iframe" src={src} />
+          <iframe title={__("WordPress preview", "wporg")} className="try-frame__iframe" src={src} />
         ) : notice ? (
           <main className="try-notice">
             <div className="try-notice__card">
               <span className="try-notice__logo">
                 <Icon name="wordpress" size={40} />
               </span>
-              <h1 className="try-heading">
-                {notice.heading} <em>{notice.accent}</em>
-              </h1>
+              <h1 className="try-heading">{emphasize(notice.heading)}</h1>
               <p className="try-body">{notice.body}</p>
               <a className="try-btn" href={getTryConfig().homeUrl}>
                 {notice.action}
@@ -82,7 +88,7 @@ export function TryPreview() {
         ) : (
           // Still waiting for WordPress to send the preview.
           <div className="try-loader" role="status" aria-live="polite">
-            <p className="try-loader__title">Generating preview</p>
+            <p className="try-loader__title">{__("Generating preview", "wporg")}</p>
           </div>
         )}
       </div>
