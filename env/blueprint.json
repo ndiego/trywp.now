@@ -1,14 +1,21 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
-	"landingPage": "/try/",
+	"landingPage": "/",
 	"steps": [
 		{
-			"step": "activatePlugin",
-			"pluginPath": "try-wordpress/try-wordpress.php"
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_ENVIRONMENT_TYPE": "local",
+				"WPORG_SANDBOXED": true
+			}
+		},
+		{
+			"step": "activateTheme",
+			"themeFolderName": "wporg-try"
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php\nrequire '/wordpress/wp-load.php';\n// The demo's page, and the child page that shows its previews.\nupdate_option( 'permalink_structure', '/%postname%/' );\n$try = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Try WordPress', 'post_name' => 'try', 'post_content' => '<!-- wp:wporg/try-wordpress /-->' ) );\nwp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Preview', 'post_name' => 'preview', 'post_parent' => $try, 'post_content' => '<!-- wp:wporg/try-wordpress {\"view\":\"preview\"} /-->' ) );\nflush_rewrite_rules();"
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n// The one page the site needs: where the demo's previews open.\nupdate_option( 'permalink_structure', '/%postname%/' );\nwp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Preview', 'post_name' => 'preview' ) );\nflush_rewrite_rules();"
 		}
 	]
 }

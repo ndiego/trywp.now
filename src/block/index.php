@@ -6,7 +6,7 @@
  * @package wporg
  */
 
-namespace WordPressdotorg\Theme\Main_2022\Try_WordPress_Block;
+namespace WordPressdotorg\Try_WordPress\Block;
 
 add_action( 'init', __NAMESPACE__ . '\init' );
 
@@ -25,8 +25,8 @@ function init() {
 /**
  * Render the element the view script starts in, and tell it where things are.
  *
- * The demo runs on one page and shows previews on a child page of it, whose slug is
- * `preview`: add the block to both, the child's with `{"view":"preview"}`.
+ * The demo runs on the front page or on a page of its own, and shows previews on a
+ * page below it whose slug is `preview`. That one's block has `{"view":"preview"}`.
  *
  * @param array $attributes Block attributes.
  *
@@ -34,15 +34,14 @@ function init() {
  */
 function render( $attributes ) {
 	$is_preview = 'preview' === ( $attributes['view'] ?? 'try' );
-	$page_url   = get_permalink();
 
 	if ( $is_preview ) {
 		$parent      = wp_get_post_parent_id( get_the_ID() );
 		$home_url    = $parent ? get_permalink( $parent ) : home_url( '/' );
-		$preview_url = $page_url;
+		$preview_url = get_permalink();
 	} else {
-		$home_url    = $page_url;
-		$preview_url = trailingslashit( $page_url ) . 'preview/';
+		$home_url    = is_front_page() ? home_url( '/' ) : get_permalink();
+		$preview_url = trailingslashit( $home_url ) . 'preview/';
 	}
 
 	/**

@@ -18,15 +18,16 @@ and a sibling of the (private) wordpress.org download-page redesign demo, where 
 The site picker: the Ipsum blog, or one of the six starter sites of the Mētis theme.
 
 A WordPress block, built with `@wordpress/scripts`. trywp.now is a static site that hosts the
-block outside WordPress; on wordpress.org it would be part of the theme (see [The block](#the-block)).
+block outside WordPress; for wordpress.org it comes with a theme of its own (see [The theme](#the-theme)).
 
 ```sh
 npm install
 npm run dev          # trywp.now at http://localhost:3000, rebuilt on changes
 npm run build        # the static site, in out/
 npm run start        # serves a finished build
-npm run build:block  # the block for WordPress, in build/try-wordpress/
-npm run wp           # the block in a local WordPress, at http://127.0.0.1:9400/try/
+npm run build:theme  # the theme for wordpress.org, in build/wporg-try/
+npm run setup:wp     # once: fetches wordpress.org's parent theme and mu-plugins
+npm run wp           # the theme in a local WordPress, at http://127.0.0.1:9400/
 npm run lint
 ```
 
@@ -90,23 +91,39 @@ The app lives in `src/components/try/`; the block in `src/block/` starts it (see
 [wporg-main-2022](https://github.com/WordPress/wporg-main-2022): `block.json`, `index.php` (registers it
 and renders its element), `index.js` (a placeholder for the editor) and `view.tsx` (starts the app in
 that element). It takes one attribute, `view`: `try` for the demo, or `preview` for the page that shows
-previews, which is a child page of the demo's with the slug `preview`.
+previews, which is a page below the demo's with the slug `preview`.
 
 The render callback tells the app where things are through the element's data attributes: the folder
 holding `public/`'s files (the `wporg_try_wordpress_assets_url` filter), the preview page, and the demo's
 page. The app downloads the themes and demo content itself, so if they're served from another host, that
 host has to allow cross-origin requests.
 
-The same source builds two ways:
+The same source builds two ways: `npm run build` bundles React into the block's script and writes the two
+pages that stand in for the WordPress ones (`scripts/site.mjs`), with `public/` copied beside them; and
+`npm run build:theme` builds it for WordPress, which provides React (WordPress ships React 18, so that's
+what this repository uses too).
 
-- `npm run build:block` leaves React for WordPress to provide (WordPress ships React 18, so that's
-  what this repository uses too). `npm run wp` runs the result in a local WordPress, loaded by the
-  development plugin `try-wordpress.php`, with the two pages from `env/blueprint.json`. Open it at
-  `127.0.0.1`, not `localhost`: the demo's files are only reachable from the address WordPress itself uses.
-  The plugin stands in for the wordpress.org theme on those pages (`env/page-template.php`): a page that
-  holds only the block, styled by the vendored wordpress.org stylesheets, so it looks as trywp.now does.
-- `npm run build` bundles React into the script and writes the two pages that stand in for the
-  WordPress ones (`scripts/site.mjs`), with `public/` copied beside them.
+### The theme
+
+`theme/` is a theme for a site of its own at wordpress.org/try/, in the way
+[wporg-gutenberg](https://github.com/WordPress/wporg-gutenberg) is the theme for wordpress.org/gutenberg/.
+It's a child of wordpress.org's [wporg-parent-2021](https://github.com/WordPress/wporg-parent-2021), which
+gives it the site's fonts, colors and global styles, and it has two templates that hold nothing but the
+block: `front-page.html` runs the demo, and `page-preview.html` shows its previews, on a page with the slug
+`preview` (the one page the site needs). It turns off the admin bar, which would sit over the demo's own.
+
+`npm run build:theme` puts the whole theme in `build/wporg-try/` (`scripts/theme.mjs`): `theme/`, the
+block's PHP and its built script and styles, and the demo's files from `public/` in `assets/`, where the
+theme's `wporg_try_wordpress_assets_url` filter points. Those files add about 11 MB; where they should
+live on wordpress.org is still open.
+
+`npm run wp` runs that build in a local WordPress on the real parent theme and wordpress.org's
+mu-plugins, fetched once into `env/wporg/` by `npm run setup:wp`, with the preview page from
+`env/blueprint.json`. Open it at `127.0.0.1`, not `localhost`: the demo's files are only reachable from
+the address WordPress itself uses.
+
+Inside a wordpress.org page the block sits in `.wp-site-blocks`, where the parent theme styles what
+trywp.now's bare page doesn't (it spaces out headings, for one), so check changes to `try.css` here too.
 
 ### Blueprints
 

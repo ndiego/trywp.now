@@ -652,7 +652,7 @@
 /* ---- Dialogs (see TryModal.tsx) ----
  *
  * After the WordPress 7.1 release page: light, tightly tracked Inter headings with
- * a larger EB Garamond italic accent in blueberry, 16/30 body copy, 16px-radius
+ * a larger EB Garamond italic accent in blueberry, 16/28 body copy, 16px-radius
  * cards, square buttons, and blue/green block artwork.
  */
 
@@ -701,6 +701,14 @@
 	font-weight: 300;
 	letter-spacing: -1.5px;
 	line-height: 1.05;
+}
+
+/*
+ * Inside a wordpress.org page, the theme gives every h2 and h3 room above it
+ * (`.wp-site-blocks h2:not(…)`), which outranks the rule above.
+ */
+.try .try-heading.try-heading {
+	margin-top: 0;
 }
 
 /* Larger than the words around it, as on the release page, which also makes it read bolder. */

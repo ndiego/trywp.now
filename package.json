@@ -7,10 +7,10 @@
     "dev": "node scripts/site.mjs dev",
     "build": "node scripts/site.mjs build",
     "start": "node scripts/site.mjs serve",
-    "build:block": "wp-scripts build --webpack-src-dir=src/block --output-path=build/try-wordpress",
-    "start:block": "wp-scripts start --webpack-src-dir=src/block --output-path=build/try-wordpress",
-    "lint": "eslint && tsc --noEmit",
-    "wp": "npm run build:block && npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/try-wordpress --mount=./public/wporg:/wordpress/wporg --blueprint=env/blueprint.json"
+    "build:theme": "node scripts/theme.mjs build",
+    "setup:wp": "node scripts/theme.mjs setup",
+    "wp": "node scripts/theme.mjs wp",
+    "lint": "eslint && tsc --noEmit"
   },
   "dependencies": {
     "@php-wasm/progress": "^3.1.56",
