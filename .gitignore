@@ -13,9 +13,12 @@
 # testing
 /coverage
 
-# the static site (npm run build) and the block (npm run build:block)
+# the static site (npm run build) and the theme (npm run build:theme)
 /out/
 /build
+
+# wordpress.org's parent theme and mu-plugins, for the local WordPress (npm run setup:wp)
+/env/wporg/
 
 # misc
 .DS_Store

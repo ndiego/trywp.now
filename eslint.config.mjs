@@ -3,7 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["out/**", "build/**", "public/**"]),
+  globalIgnores(["out/**", "build/**", "public/**", "env/wporg/**"]),
   {
     files: ["src/**/*.{ts,tsx}"],
     extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended],
