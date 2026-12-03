@@ -1,0 +1,61 @@
+name: Build the theme and push it to the build branch
+
+# wordpress.org deploys a theme from its repository's `build` branch: the finished theme
+# and nothing else, as its servers should receive it. This keeps that branch in step with
+# main. Nothing is deployed from here; a sync script on wordpress.org's side copies the branch.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+# Disable permissions for all available scopes by default.
+# Any needed permissions should be configured at the job level.
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Required to push to the build branch.
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install NodeJS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the theme
+        run: npm run build:theme
+
+      - name: Append build number to version
+        working-directory: build/wporg-try
+        run: |
+          current_version=$(grep -oP 'Version: \K[0-9]+\.[0-9]+\.[0-9]+' style.css)
+          new_version="${current_version}-${GITHUB_SHA::7}"
+          sed -i "s/Version: $current_version/Version: $new_version/" style.css
+
+      # The branch is one commit holding the built theme, replaced on every build.
+      - name: Commit and push
+        working-directory: build/wporg-try
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --quiet --initial-branch=build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all --force
+          git commit --quiet --message "Build: ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" build
