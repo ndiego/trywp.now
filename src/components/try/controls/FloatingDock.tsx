@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { WP_GET_URL } from "../../../lib/wordpress";
 import { destinations, type TryControls } from "../destinations";
 import { ControlIcon } from "../ControlIcon";
 import { prefersReducedMotion } from "../motion";
+import { useIsPhone } from "../useIsPhone";
 import { PhoneDock } from "./PhoneDock";
 import { MOVE_HINT_ID, useDockPosition } from "./useDockPosition";
 
@@ -14,18 +15,9 @@ const BUTTON_SIZE = 48;
 /** Matches the width transition in try.css. */
 const MORPH_MS = 220;
 
-/** Matches the phone breakpoint in try.css, below which the bar hides. */
-const PHONE_QUERY = "(max-width: 600px)";
-
-function subscribeToPhone(onChange: () => void) {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 /** The controls: a floating bar, or on phones a button that opens a menu (PhoneDock). */
 export function FloatingDock(controls: TryControls) {
-  const isPhone = useSyncExternalStore(subscribeToPhone, () => window.matchMedia(PHONE_QUERY).matches);
+  const isPhone = useIsPhone();
   return isPhone ? <PhoneDock {...controls} /> : <BarDock {...controls} />;
 }
 

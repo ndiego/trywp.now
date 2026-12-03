@@ -21,7 +21,7 @@ const WPORG = join(ROOT, "env/wporg");
 /** What the theme needs from wordpress.org: each repository's `build` branch is what its servers run. */
 const wporgRepos = ["wporg-parent-2021", "wporg-mu-plugins"];
 
-/** The demo's files the theme carries (see `get_assets_url()` in theme/functions.php). */
+/** The demo's files the theme carries, in `assets/`, where the block looks for them (src/block/index.php). */
 const assetFolders = ["demo", "release-art", "avatar"];
 
 function run(command, args, options = {}) {
@@ -40,6 +40,10 @@ function build() {
     "--webpack-src-dir=src/block",
     `--output-path=${join(THEME, "build/try-wordpress")}`,
   ]);
+  // The build also writes a mirrored stylesheet, which WordPress would use on right-to-left
+  // sites. It would swap the dock's left and right spots, which are sides of the screen
+  // (the dock lands where it's dropped), so those sites get the one stylesheet too.
+  rmSync(join(THEME, "build/try-wordpress/view-rtl.css"), { force: true });
   for (const folder of assetFolders) {
     cpSync(join(ROOT, "public", folder), join(THEME, "assets", folder), { recursive: true });
   }
@@ -51,7 +55,9 @@ function setup() {
   for (const repo of wporgRepos) {
     const folder = join(WPORG, repo);
     if (existsSync(folder)) {
-      run("git", ["-C", folder, "pull", "--quiet", "--depth", "1"]);
+      // Not a pull: each upstream build replaces the branch's history, which wouldn't merge.
+      run("git", ["-C", folder, "fetch", "--quiet", "--depth", "1", "origin", "build"]);
+      run("git", ["-C", folder, "reset", "--quiet", "--hard", "FETCH_HEAD"]);
     } else {
       run("git", [
         "clone",

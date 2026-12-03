@@ -46,13 +46,15 @@ function render( $attributes ) {
 
 	/**
 	 * Filters where the demo's files are served from: the themes, their demo content,
-	 * the release artwork and the avatar (this repository's public/ folder).
+	 * the release artwork and the avatar (this repository's public/ folder). By default
+	 * that's the theme's `assets` folder, where its build puts them.
 	 *
-	 * The page downloads these itself, so another host has to allow cross-origin requests.
+	 * The page downloads these itself, so another host has to allow cross-origin requests
+	 * (as s.w.org does).
 	 *
 	 * @param string $assets_url The folder's URL, without a trailing slash.
 	 */
-	$assets_url = apply_filters( 'wporg_try_wordpress_assets_url', get_theme_file_uri( 'try-wordpress' ) );
+	$assets_url = apply_filters( 'wporg_try_wordpress_assets_url', get_theme_file_uri( 'assets' ) );
 
 	$wrapper_attributes = get_block_wrapper_attributes(
 		array(

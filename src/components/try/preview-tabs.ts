@@ -46,8 +46,8 @@ export function getPreviewSrc(search: string): string | null {
  * that stay inside this Playground site to the preview page: `window.open()` calls,
  * links with a `target`, and links the visitor opens in a new tab themselves
  * (middle-click, or a click with Cmd, Ctrl or Shift). The editor's Preview opens an
- * empty named tab first and sets its `location` once the preview is saved, so the
- * returned handle reroutes that too.
+ * empty named tab first, writes a placeholder into its `document`, and sets its
+ * `location` once the preview is saved, so the returned handle stands in for all three.
  */
 function previewTabsScript(previewUrl: string) {
   return `(() => {
@@ -83,7 +83,11 @@ function previewTabsScript(previewUrl: string) {
       replace: (to) => tab.location.replace(destination(to)),
       set href(to) { tab.location = destination(to); },
     };
+    // The editor writes a "Generating preview" page into the tab while it saves. The tab is
+    // on another origin, so there's nothing to write to: the preview page says it instead.
+    const tabDocument = { write() {}, close() {}, title: "" };
     return {
+      document: tabDocument,
       focus: () => tab.focus(),
       close: () => tab.close(),
       get closed() { return tab.closed; },

@@ -42,7 +42,10 @@ const pages = [
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** A page holding the element the block's render callback outputs in WordPress (src/block/index.php). */
+/**
+ * A page holding the element the block's render callback outputs in WordPress (src/block/index.php),
+ * inside the wrapper WordPress puts around a page's blocks, which wordpress.org's styles look for.
+ */
 function page({ view, title, description }, version) {
   const built = (file) => `/_app/${file}${version ? `?v=${version}` : ""}`;
   return `<!doctype html>
@@ -59,8 +62,10 @@ ${wporgStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")
 <script defer src="${built("view.js")}"></script>
 </head>
 <body class="${BODY_CLASS}">
+<div class="wp-site-blocks">
 <div class="wp-block-wporg-try-wordpress" data-view="${view}" data-assets-url="/" data-preview-url="/preview/" data-home-url="/">
 <noscript>Try WordPress runs in your browser, and needs JavaScript to do it.</noscript>
+</div>
 </div>
 </body>
 </html>
@@ -85,7 +90,8 @@ function wpScripts(command) {
 /** The build also leaves what only WordPress reads (block.json, PHP); the site needs just the scripts and styles. */
 function trimApp() {
   for (const name of readdirSync(APP)) {
-    if (!/\.(js|css|map|txt)$/.test(name)) rmSync(join(APP, name), { recursive: true, force: true });
+    // Nor the mirrored stylesheet for right-to-left sites, which the pages don't load.
+    if (!/\.(js|css|map|txt)$/.test(name) || name.endsWith("-rtl.css")) rmSync(join(APP, name), { recursive: true, force: true });
   }
 }
 
@@ -119,10 +125,10 @@ const types = {
   ".zip": "application/zip",
 };
 
-/** Serves out/, falling back to the folders in `also` for files that weren't copied there. */
-function serve(also = []) {
+/** Serves out/. Folders in `first` are looked in before it, so their files win over copies a build left there. */
+function serve(first = []) {
   const find = (path) => {
-    for (const folder of [OUT, ...also]) {
+    for (const folder of [...first, OUT]) {
       const file = normalize(join(folder, path));
       if (!file.startsWith(folder)) continue;
       for (const candidate of [file, join(file, "index.html")]) {
@@ -153,7 +159,8 @@ function dev() {
   const watcher = spawn(bin, args, options);
   watcher.on("exit", (code) => process.exit(code ?? 0));
   for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => watcher.kill(signal));
-  // public/ is served in place, so changes to the demo's files show without a rebuild.
+  // public/ is served in place, ahead of any copies an earlier build left in out/, so
+  // changes to the demo's files show without a rebuild.
   serve([PUBLIC]);
 }
 

@@ -114,7 +114,7 @@ block: `front-page.html` runs the demo, and `page-preview.html` shows its previe
 
 `npm run build:theme` puts the whole theme in `build/wporg-try/` (`scripts/theme.mjs`): `theme/`, the
 block's PHP and its built script and styles, and the demo's files from `public/` in `assets/`, where the
-theme's `wporg_try_wordpress_assets_url` filter points. Those files add about 11 MB; where they should
+block looks for them unless the `wporg_try_wordpress_assets_url` filter says otherwise. Those files add about 11 MB; where they should
 live on wordpress.org is still open.
 
 `npm run wp` runs that build in a local WordPress on the real parent theme and wordpress.org's
