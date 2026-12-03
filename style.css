@@ -1,0 +1,16 @@
+/*
+ * Theme Name: WordPress.org Try WordPress
+ * Theme URI: https://github.com/ndiego/trywp.now
+ * Author: WordPress.org
+ * Author URI: https://wordpress.org/
+ * Description: A block-based child theme for wordpress.org/try/: a live WordPress site in the visitor's browser, and nothing else on the page.
+ * Version: 0.1.0-53da90d
+ * License: GNU General Public License v2 or later
+ * Text Domain: wporg
+ * Template: wporg-parent-2021
+ */
+
+/*
+ * The demo fills the viewport (see the block's styles), so the theme has nothing
+ * of its own to style. Only add rules here for what the block can't reach.
+ */
