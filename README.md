@@ -123,6 +123,10 @@ block's PHP and its built script and styles, and the demo's files from `public/`
 block looks for them unless the `wporg_try_wordpress_assets_url` filter says otherwise. Those files add about 11 MB; where they should
 live on wordpress.org is still open.
 
+wordpress.org deploys a theme from its repository's `build` branch: the finished theme and nothing
+else. `.github/workflows/build.yml` keeps that branch in step with `main`, as one commit that each build
+replaces. It deploys nothing itself; a sync script on wordpress.org's side would copy the branch.
+
 `npm run wp` runs that build in a local WordPress on the real parent theme and wordpress.org's
 mu-plugins, fetched once into `env/wporg/` by `npm run setup:wp`, with the preview page from
 `env/blueprint.json`. Open it at `127.0.0.1`, not `localhost`: the demo's files are only reachable from
